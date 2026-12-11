@@ -289,9 +289,9 @@ const year = new Date().getFullYear();
       <p v-reveal class="reveal label">Contact</p>
       <h2
         v-reveal
-        class="reveal mt-3 max-w-[22ch] text-balance text-[40px] font-medium leading-[1.1] tracking-tight"
+        class="reveal mt-3 max-w-[26ch] text-balance text-[40px] font-medium leading-[1.1] tracking-tight"
       >
-        Got an idea worth chasing? Let's talk.
+        Always open to interesting conversations with good people. Say hi!
       </h2>
       <p v-reveal class="reveal mt-3 text-muted">Products, partnerships, or a good coffee spot in Tokyo. I'll bring number 449.</p>
       <a
