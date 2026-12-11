@@ -51,6 +51,7 @@ export const selected: Item[] = [
     meta: "Shopify storefront · 2026",
     body: "Built the online store for a Philippine honey brand from the ground up, then watched it take close to ₱4M in revenue in about a month. Bundle and gift pickers, pre-orders, timed sale-day promotions, sign-up capture and order emails.",
     points: [
+      "Reworked the store halfway through the launch; in the weeks that followed, order volume grew by almost 500%",
       "Shop tiles load in 0.7 s instead of 1.5 s on mobile",
     ],
     tags: ["Shopify Liquid", "Klaviyo", "Admin GraphQL"],
@@ -255,7 +256,7 @@ export const background = [
     lines: [
       "English and Filipino, native",
       "Japanese, conversational (JLPT N3)",
-      "Filipino Sign Language, conversational",
+      "x86 Assembly, mostly to make the compiler feel watched",
     ],
   },
   {

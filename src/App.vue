@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import ParticleField from "./components/ParticleField.vue";
 import SiteSection from "./components/SiteSection.vue";
 import WorkItem from "./components/WorkItem.vue";
@@ -23,6 +24,44 @@ const nav = [
   { label: "About", href: "#about" },
 ];
 const year = new Date().getFullYear();
+
+// Which nav item glows: the section crossing the upper third of the screen.
+// Experience, earlier projects and AFK count as About; contact lights "Say hi".
+const navFor: Record<string, string> = {
+  work: "#work",
+  ai: "#ai",
+  business: "#business",
+  experience: "#about",
+  earlier: "#about",
+  about: "#about",
+  afk: "#about",
+  contact: "#contact",
+};
+const active = ref("");
+let frame = 0;
+function updateActive() {
+  frame = 0;
+  const line = window.innerHeight * 0.35;
+  let current = "";
+  for (const el of document.querySelectorAll<HTMLElement>("main section[id]")) {
+    if (el.getBoundingClientRect().top <= line) current = navFor[el.id] ?? "";
+  }
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
+  active.value = atBottom ? "#contact" : current;
+}
+function onScroll() {
+  if (!frame) frame = requestAnimationFrame(updateActive);
+}
+onMounted(() => {
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  updateActive();
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("scroll", onScroll);
+  window.removeEventListener("resize", onScroll);
+  if (frame) cancelAnimationFrame(frame);
+});
 </script>
 
 <template>
@@ -47,12 +86,15 @@ const year = new Date().getFullYear();
           v-for="n in nav"
           :key="n.href"
           :href="n.href"
-          class="hidden transition-colors hover:text-fg sm:inline"
+          class="nav-link hidden hover:text-fg sm:inline"
+          :class="{ 'is-active': active === n.href }"
+          :aria-current="active === n.href ? 'location' : undefined"
           >{{ n.label }}</a
         >
         <a
           href="#contact"
-          class="rounded-full border border-line px-3 py-1 text-fg transition-colors hover:border-accent hover:text-accent"
+          class="say-hi rounded-full border border-line px-3 py-1 text-fg hover:border-accent hover:text-accent"
+          :class="{ 'is-active': active === '#contact' }"
           >Say hi</a
         >
       </div>

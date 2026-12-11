@@ -107,6 +107,25 @@
   mask: url("/tora-mark.png") center / contain no-repeat;
 }
 
+/* Nav: the item for the section on screen glows softly in the accent. */
+.nav-link,
+.say-hi {
+  transition:
+    color 0.4s ease,
+    text-shadow 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.nav-link.is-active {
+  color: var(--accent);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.say-hi.is-active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 16px -2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
 /* Load and scroll animations: simple fade-ins. */
 @keyframes fade-up {
   from {
