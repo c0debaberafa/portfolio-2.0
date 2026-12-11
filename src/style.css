@@ -1,122 +1,204 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --bg: #fafaf8;
+  --fg: #111110;
+  --muted: #5f5f5b;
+  --faint: #73736f;
+  --line: rgba(17, 17, 16, 0.1);
+  --accent: #d92b0d;
+  color-scheme: light;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
-html {
-  background-image: url("/dark-bg.jpg");
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  min-height: 100vh;
-}
-
-html,
-body,
-#app {
-  width: 100%;
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-.card {
-  padding: 2em;
-}
-
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-  position: relative;
-}
-
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    color: #213547;
-    background-color: #ffffff;
+    --bg: #0a0a0a;
+    --fg: #ededeb;
+    --muted: #9b9b97;
+    --faint: #80807c;
+    --line: rgba(255, 255, 255, 0.1);
+    --accent: #fc3113;
+    color-scheme: dark;
   }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
-}
-/* Regular */
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
-  font-weight: 400; /* normal */
-  font-style: normal;
-  font-display: swap;
 }
 
-/* Bold */
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
-  font-weight: 700; /* bold */
-  font-style: normal;
-  font-display: swap;
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply font-sans;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
-@font-face {
-  font-family: "Akira";
-  src: url("/fonts/Akira Expanded Demo.otf") format("opentype");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap; /* improves rendering fallback */
+
+@layer components {
+  /* Small uppercase mono label: section names, dates, meta. */
+  .label {
+    @apply font-mono text-xs uppercase;
+    letter-spacing: 0.08em;
+    color: var(--faint);
+  }
+
+  /* Inline text link: underline that turns orange. */
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color 0.15s, text-decoration-color 0.15s;
+  }
+  .link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .tag {
+    @apply font-mono text-xs;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+    white-space: nowrap;
+  }
+}
+
+/* The Tora logo, painted in the site's accent colour. */
+.tora-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--accent);
+  -webkit-mask: url("/tora-mark.png") center / contain no-repeat;
+  mask: url("/tora-mark.png") center / contain no-repeat;
+}
+
+/* Load and scroll animations: simple fade-ins. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Hero: each piece fades up after its own delay (--d). */
+.enter {
+  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+
+/* The photo: an orange circle appears first, then the photo fades in over it. */
+.portrait {
+  background: var(--accent);
+  animation: fade 0.5s ease-out both;
+}
+.portrait img {
+  animation: fade 0.9s ease-out 450ms both;
+}
+
+/* Sections fade up as they scroll into view. */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.8s ease-out,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .portrait,
+  .portrait img {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.particle-field {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .particle-field {
+    display: block;
+    /* Visible in the gutters, gone before the text column starts. */
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(50% - 620px),
+      transparent calc(50% - 500px),
+      transparent calc(50% + 500px),
+      #000 calc(50% + 620px),
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(50% - 620px),
+      transparent calc(50% - 500px),
+      transparent calc(50% + 500px),
+      #000 calc(50% + 620px),
+      #000 100%
+    );
+  }
 }
