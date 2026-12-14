@@ -69,7 +69,10 @@ html.paper {
   .paper #findings,
   .paper #modules,
   .paper #packages,
-  .paper #scope {
+  .paper #scope,
+  .paper #full-look,
+  .paper #direction,
+  .paper #terms {
     break-before: page;
     border-top: 0;
   }

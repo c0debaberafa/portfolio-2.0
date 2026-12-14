@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import SiteSection from "../components/SiteSection.vue";
 import CartIdea from "./CartIdea.vue";
+import DashboardIdea from "./DashboardIdea.vue";
 import RichText from "./RichText";
 import { profile } from "../content";
 import { useActiveSection } from "../useActiveSection";
@@ -23,6 +24,7 @@ const active = useActiveSection(
     modules: "#packages",
     packages: "#packages",
     scope: "#scope",
+    "full-look": "#scope",
     direction: "#scope",
     timeline: "#timeline",
     handover: "#timeline",
@@ -357,7 +359,28 @@ async function downloadPdf() {
       </div>
     </SiteSection>
 
-    <SiteSection id="direction" index="05" :title="p.direction.title">
+    <SiteSection id="full-look" index="05" :title="p.fullLook.title" wide>
+      <p class="max-w-[66ch]">{{ p.fullLook.intro }}</p>
+      <div class="mt-10 grid break-inside-avoid items-start gap-x-12 gap-y-10 md:grid-cols-2">
+        <dl class="space-y-6">
+          <div v-for="point in p.fullLook.points" :key="point.title">
+            <dt class="font-medium">{{ point.title }}</dt>
+            <dd class="mt-1 text-muted">{{ point.body }}</dd>
+          </div>
+        </dl>
+        <figure class="m-0">
+          <DashboardIdea :dashboard="p.fullLook.dashboard" />
+          <figcaption class="mt-3 text-xs text-faint">{{ p.fullLook.caption }}</figcaption>
+        </figure>
+      </div>
+      <p class="mt-10 max-w-[66ch] text-muted">{{ p.fullLook.limits }}</p>
+      <div class="mt-12 break-inside-avoid border-t border-line pt-6">
+        <h3 class="font-medium">{{ p.fullLook.nextTitle }}</h3>
+        <p class="mt-2 max-w-[66ch] text-muted">{{ p.fullLook.next }}</p>
+      </div>
+    </SiteSection>
+
+    <SiteSection id="direction" index="06" :title="p.direction.title">
       <p class="max-w-[66ch]">{{ p.direction.body }}</p>
       <ol class="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
         <li v-for="(j, i) in p.direction.journey" :key="j.title" class="border-t border-line pt-4">
@@ -371,7 +394,7 @@ async function downloadPdf() {
       <p class="mt-4 max-w-[66ch] text-muted"><RichText :text="p.direction.references" /></p>
     </SiteSection>
 
-    <SiteSection id="timeline" index="06" :title="p.timeline.title">
+    <SiteSection id="timeline" index="07" :title="p.timeline.title">
       <p class="max-w-[66ch]">{{ p.timeline.intro }}</p>
       <ol class="mt-10">
         <li v-for="(m, i) in p.timeline.items" :key="m.title" class="pb-10">
@@ -403,7 +426,7 @@ async function downloadPdf() {
       <p class="max-w-[66ch] border-t border-line pt-6 text-muted">{{ p.timeline.note }}</p>
     </SiteSection>
 
-    <SiteSection id="handover" index="07" :title="p.handover.title">
+    <SiteSection id="handover" index="08" :title="p.handover.title">
       <ul class="space-y-3">
         <li
           v-for="item in p.handover.items"
@@ -417,7 +440,7 @@ async function downloadPdf() {
       <p v-for="s in p.handover.support" :key="s" class="mt-3 max-w-[66ch] text-muted">{{ s }}</p>
     </SiteSection>
 
-    <SiteSection id="proof" index="08" :title="p.proof.title">
+    <SiteSection id="proof" index="09" :title="p.proof.title">
       <h3 class="font-medium">
         <a :href="p.proof.href" target="_blank" rel="noopener noreferrer" class="link">{{ p.proof.name }}</a>
       </h3>
@@ -433,7 +456,7 @@ async function downloadPdf() {
       </ul>
     </SiteSection>
 
-    <SiteSection id="terms" index="09" :title="p.terms.title">
+    <SiteSection id="terms" index="10" :title="p.terms.title">
       <dl class="mb-12">
         <div
           v-for="t in p.terms.summary"

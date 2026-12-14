@@ -28,6 +28,16 @@ export interface CartIdea {
   total: string;
 }
 
+export interface DashboardIdea {
+  title: string;
+  stats: { label: string; value: string }[];
+  stockTitle: string;
+  // level: how full the bar is, 0 to 100.
+  stock: { name: string; left: string; level: number }[];
+  promoTitle: string;
+  promos: { name: string; when: string; on: boolean }[];
+}
+
 export interface Proposal {
   client: string;
   pageTitle: string;
@@ -70,6 +80,16 @@ export interface Proposal {
     all: string[];
     noteTitle: string;
     note: string;
+  };
+  fullLook: {
+    title: string;
+    intro: string;
+    points: { title: string; body: string }[];
+    limits: string;
+    caption: string;
+    dashboard: DashboardIdea;
+    nextTitle: string;
+    next: string;
   };
   direction: {
     title: string;
