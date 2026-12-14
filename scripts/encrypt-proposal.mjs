@@ -129,12 +129,12 @@ async function printPage() {
     await run(`sessionStorage.setItem("proposal-password", ${JSON.stringify(typed)}); location.reload()`);
     await until("!!document.querySelector('#packages')");
     await run("document.fonts.ready.then(() => true)");
-    // Scaled so an A4 page is as wide as the desktop layout.
+    // The layout, text size and margins come from the print styles in proposal.css.
     const { data: printed } = await send("Page.printToPDF", {
       printBackground: true,
       paperWidth: 8.27,
       paperHeight: 11.69,
-      scale: 0.76,
+      preferCSSPageSize: true,
     });
     return Buffer.from(printed, "base64");
   } finally {

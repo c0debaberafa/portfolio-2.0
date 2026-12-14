@@ -33,13 +33,39 @@ html.paper {
   }
 }
 
-/* Clients will save this as a PDF: drop the chrome, keep blocks whole. */
+/* Email enquiry: quieter than the filled buttons. A plain link on paper. */
+.paper .enquire {
+  display: inline-block;
+  padding: 9px 20px;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  font-weight: 500;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.paper .enquire:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The PDF has its own layout: full-width text at a comfortable size, sections
+   that flow on from each other, and blocks that stay whole. */
 @media print {
   @page {
-    margin: 16mm 14mm;
+    size: A4;
+    margin: 16mm 15mm;
   }
   html.paper {
     --bg: #fff;
+  }
+  .paper body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .paper main {
+    max-width: none;
+    padding: 0;
   }
   .particle-field,
   .no-print {
@@ -51,34 +77,65 @@ html.paper {
     opacity: 1 !important;
     transform: none !important;
   }
-  .paper main section {
-    padding-block: 24px;
+  .paper main > section {
+    display: block;
+    padding-block: 18px;
   }
-  .paper #findings,
-  .paper #modules,
+  .paper main > section:first-child {
+    padding-top: 0;
+  }
+  .paper main > section > header {
+    margin-bottom: 16px;
+    break-inside: avoid;
+    break-after: avoid;
+  }
   .paper #packages,
-  .paper #scope,
-  .paper #full-look,
-  .paper #direction,
-  .paper #terms {
+  .paper #full-look {
     break-before: page;
     border-top: 0;
+    padding-top: 0;
   }
-  .paper #direction ol,
-  .paper #handover,
-  .paper #proof,
   .paper li,
   .paper tr,
-  .paper summary {
+  .paper dl > div,
+  .paper .terms p,
+  .paper figure,
+  .paper .version,
+  .paper #proof,
+  .paper #contact {
     break-inside: avoid;
+  }
+  .paper thead {
+    break-inside: avoid;
+    break-after: avoid;
   }
   .paper h2,
   .paper h3,
+  .paper h4,
   .paper summary {
     break-after: avoid;
   }
+  /* These sit beside their text, so they must not hold the whole list together. */
+  .paper #modules li h3 {
+    break-after: auto;
+  }
+  .paper p {
+    orphans: 3;
+    widows: 3;
+  }
   .paper #findings li > img {
-    width: 66%;
+    width: 62%;
+  }
+  .paper .cart {
+    zoom: 0.82;
+  }
+  .paper .enquire {
+    display: inline;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .tora-mark {
     print-color-adjust: exact;

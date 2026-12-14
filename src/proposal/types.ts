@@ -3,6 +3,8 @@
 export interface Package {
   name: string;
   price: string;
+  start: string;
+  completion: string;
   duration: string;
   body: string;
   modules: string;
@@ -28,12 +30,15 @@ export interface CartIdea {
 
 export interface DashboardIdea {
   title: string;
+  note: string;
+  period: string;
   stats: { label: string; value: string }[];
   stockTitle: string;
-  // level: how full the bar is, 0 to 100.
-  stock: { name: string; left: string; level: number }[];
+  soldLabel: string;
+  leftLabel: string;
+  stock: { name: string; sold: string; left: string }[];
   promoTitle: string;
-  promos: { name: string; when: string; on: boolean }[];
+  promos: { name: string; when: string; status: string; on: boolean }[];
 }
 
 export interface Proposal {
@@ -41,6 +46,7 @@ export interface Proposal {
   pageTitle: string;
   preparedFor: string;
   kind: string;
+  preparedBy: string;
   title: string;
   intro: string;
   heroCta: string;
@@ -53,6 +59,8 @@ export interface Proposal {
     terms: string;
     body: string;
   };
+  // An email link: asking is never a booking.
+  enquiry: { label: string; subject: string; body: string; note: string };
   findings: {
     title: string;
     intro: string;
@@ -88,9 +96,15 @@ export interface Proposal {
     title: string;
     intro: string;
     points: { title: string; body: string }[];
-    limits: string;
     caption: string;
     dashboard: DashboardIdea;
+    version: {
+      title: string;
+      intro: string;
+      groups: { title: string; items: string[] }[];
+      notes: { title: string; body: string }[];
+    };
+    checks: { title: string; items: string[] };
     nextTitle: string;
     next: string;
   };
@@ -116,7 +130,7 @@ export interface Proposal {
     supportTitle: string;
     support: string[];
   };
-  proof: { title: string; name: string; href: string; body: string; points: string[] };
+  proof: { title: string; name: string; href: string; body: string };
   terms: {
     summary: { label: string; value: string }[];
     title: string;
