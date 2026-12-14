@@ -35,12 +35,7 @@ const active = useActiveSection(
   "#contact",
 );
 
-const mail = (subject: string, body = "") =>
-  `mailto:${profile.email}?subject=${encodeURIComponent(subject)}` +
-  (body ? `&body=${encodeURIComponent(body)}` : "");
-const askHref = mail(`Question about the ${p.client} proposal`);
-const chooseHref = (name: string) =>
-  mail(`${p.client}: ${name}`, `Hi Rafa,\n\nWe’re interested in ${name}.\n\nOur priorities are:\n`);
+const askHref = `mailto:${profile.email}?subject=${encodeURIComponent(`Question about the ${p.client} proposal`)}`;
 
 const recommended = Math.max(0, p.packages.items.findIndex((x) => x.recommended));
 // On phones the scope table shows one package at a time.
@@ -227,58 +222,50 @@ async function downloadPdf() {
     </SiteSection>
 
     <SiteSection id="packages" index="03" :title="p.packages.title" wide>
-      <p class="max-w-[62ch] text-muted">{{ p.packages.intro }}</p>
-      <div class="mt-8 grid break-inside-avoid md:mt-11 md:grid-cols-3 md:items-stretch md:py-5">
-        <article
-          v-for="pkg in p.packages.items"
-          :key="pkg.name"
-          class="flex flex-col border-line"
-          :class="
-            pkg.recommended
-              ? 'ink -mx-2 my-2 rounded-2xl p-6 sm:mx-0 md:-my-5 md:px-7 md:py-11'
-              : 'border-y py-8 md:px-7 md:py-6 md:first:pl-0 md:last:pr-0'
-          "
-        >
-          <div class="flex items-baseline justify-between gap-3">
-            <h3 class="font-medium">{{ pkg.name }}</h3>
-            <span v-if="pkg.recommended" class="text-xs text-accent">Recommended</span>
-          </div>
-          <p class="mt-3 text-[40px] font-medium leading-tight tabular-nums tracking-tight">
-            {{ pkg.price }}
-          </p>
-          <p class="text-muted">{{ pkg.duration }}</p>
-          <p class="mt-6"><RichText :text="pkg.body" /></p>
-          <ul class="mt-5 space-y-1.5">
-            <li
-              v-for="m in pkg.modules"
-              :key="m"
-              class="relative pl-5 before:absolute before:left-0 before:top-[0.8em] before:h-px before:w-2.5 before:bg-accent"
-            >
-              {{ m }}
-            </li>
-          </ul>
-          <p class="mt-5 text-muted">{{ pkg.best }}</p>
-          <div class="no-print mt-auto pt-8">
-            <a
-              :href="chooseHref(pkg.name)"
-              class="block rounded-full border px-4 py-2.5 text-center font-medium transition-colors"
-              :class="
-                pkg.recommended
-                  ? 'border-fg bg-fg text-bg hover:border-accent hover:bg-accent'
-                  : 'border-faint hover:border-accent hover:text-accent'
-              "
-              >{{ pkg.cta }}</a
-            >
-          </div>
-        </article>
-      </div>
+      <p class="max-w-[62ch]">{{ p.packages.intro }}</p>
+      <!-- Rows stack on phones; the roles keep it a table for screen readers. -->
+      <table role="table" class="mt-8 block w-full border-collapse text-left md:table print:table">
+        <thead role="rowgroup" class="sr-only md:not-sr-only md:table-header-group print:table-header-group">
+          <tr role="row" class="border-y border-fg">
+            <th role="columnheader" scope="col" class="w-[18%] py-3 pl-0 pr-4 font-medium">{{ p.packages.columns.name }}</th>
+            <th role="columnheader" scope="col" class="px-4 py-3 font-medium">{{ p.packages.columns.covers }}</th>
+            <th role="columnheader" scope="col" class="w-[17%] px-4 py-3 font-medium">{{ p.packages.columns.duration }}</th>
+            <th role="columnheader" scope="col" class="w-[14%] py-3 pl-4 pr-0 text-right font-medium">{{ p.packages.columns.price }}</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup" class="block border-t border-fg md:table-row-group md:border-t-0 print:table-row-group">
+          <tr
+            v-for="pkg in p.packages.items"
+            :key="pkg.name"
+            role="row"
+            class="grid grid-cols-[1fr_auto] gap-x-4 border-b border-line py-5 align-top md:table-row md:py-0 print:table-row"
+          >
+            <th role="rowheader" scope="row" class="p-0 font-medium md:py-5 md:pr-4">
+              {{ pkg.name }}
+              <span v-if="pkg.recommended" class="block text-xs font-normal text-muted">Recommended</span>
+            </th>
+            <td role="cell" class="order-3 col-span-2 mt-2 p-0 md:px-4 md:py-5">
+              {{ pkg.body }}
+              <span class="mt-2 block text-muted">{{ pkg.modules }}</span>
+            </td>
+            <td role="cell" class="order-4 col-span-2 mt-2 p-0 tabular-nums text-muted md:px-4 md:py-5 md:text-fg">
+              {{ pkg.duration }}
+            </td>
+            <td role="cell" class="p-0 text-right font-medium tabular-nums md:py-5 md:pl-4">{{ pkg.price }}</td>
+          </tr>
+        </tbody>
+      </table>
 
-      <div class="mt-14 grid gap-x-8 gap-y-4 md:mt-20 md:grid-cols-[168px_1fr]">
-        <h3 class="font-medium">{{ p.essentials.title }}</h3>
-        <ul class="grid gap-x-8 gap-y-4 text-muted sm:grid-cols-2">
-          <li v-for="e in p.essentials.items" :key="e">{{ e }}</li>
-        </ul>
-      </div>
+      <dl class="mt-12">
+        <div
+          v-for="t in p.packages.terms"
+          :key="t.label"
+          class="grid break-inside-avoid gap-x-8 gap-y-1 border-t border-line py-3.5 last:border-b md:grid-cols-[168px_1fr]"
+        >
+          <dt class="font-medium">{{ t.label }}</dt>
+          <dd class="max-w-[66ch] text-muted">{{ t.value }}</dd>
+        </div>
+      </dl>
     </SiteSection>
 
     <SiteSection id="scope" index="04" :title="p.scope.title" wide>
@@ -494,16 +481,13 @@ async function downloadPdf() {
 
     <section id="contact" class="scroll-mt-20 border-t border-line py-16 md:py-24">
       <h2 class="text-[40px] font-medium leading-[1.1] tracking-tight">{{ p.close.title }}</h2>
-      <p class="mt-5 max-w-[62ch]">{{ p.close.body }}</p>
-      <div class="no-print mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <a
-          href="#packages"
-          class="rounded-full bg-fg px-5 py-2.5 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
-          >{{ p.close.choose }}</a
-        >
-        <a :href="askHref" class="link">{{ p.close.ask }}</a>
-      </div>
-      <p class="mt-10 max-w-[66ch] text-muted">{{ p.close.note }}</p>
+      <ol class="mt-8">
+        <li v-for="(step, i) in p.close.steps" :key="step" class="flex gap-4 border-t border-line py-4">
+          <span class="tabular-nums text-accent">{{ i + 1 }}</span>
+          <span class="max-w-[66ch]">{{ step }}</span>
+        </li>
+      </ol>
+      <p class="border-t border-line pt-6 text-muted">{{ p.close.note }}</p>
       <p class="mt-4 text-muted">
         {{ profile.name }}, <a :href="askHref" class="link">{{ profile.email }}</a>
       </p>

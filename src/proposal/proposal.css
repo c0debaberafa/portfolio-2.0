@@ -9,18 +9,6 @@ html.paper {
   color-scheme: light;
 }
 
-/* The one inverted panel: the recommended package. */
-.ink {
-  --bg: #111110;
-  --fg: #fafaf8;
-  --muted: #b4b4af;
-  --faint: #9b9b97;
-  --line: rgba(255, 255, 255, 0.16);
-  --accent: #ff5a3d;
-  background: var(--bg);
-  color: var(--fg);
-}
-
 .paper .link {
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
@@ -81,7 +69,6 @@ html.paper {
   .paper #proof,
   .paper li,
   .paper tr,
-  .paper article,
   .paper summary {
     break-inside: avoid;
   }
@@ -93,7 +80,6 @@ html.paper {
   .paper #findings li > img {
     width: 66%;
   }
-  .ink,
   .tora-mark {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;

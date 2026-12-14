@@ -5,9 +5,7 @@ export interface Package {
   price: string;
   duration: string;
   body: string;
-  modules: string[];
-  best: string;
-  cta: string;
+  modules: string;
   recommended?: boolean;
 }
 
@@ -69,8 +67,13 @@ export interface Proposal {
     flexTitle: string;
     flex: string;
   };
-  packages: { title: string; intro: string; items: Package[] };
-  essentials: { title: string; items: string[] };
+  packages: {
+    title: string;
+    intro: string;
+    columns: { name: string; covers: string; duration: string; price: string };
+    items: Package[];
+    terms: { label: string; value: string }[];
+  };
   scope: {
     title: string;
     firstColumn: string;
@@ -122,8 +125,7 @@ export interface Proposal {
   };
   close: {
     title: string;
-    body: string;
-    choose: string;
+    steps: string[];
     ask: string;
     note: string;
     version: string;
