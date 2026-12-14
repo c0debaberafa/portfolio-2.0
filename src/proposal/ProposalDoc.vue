@@ -266,7 +266,7 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <h3 class="font-medium">{{ p.timeline.supportTitle }}</h3>
-          <p class="mt-3 text-muted">{{ p.timeline.support }}</p>
+          <p v-for="s in p.timeline.support" :key="s" class="mt-3 text-muted">{{ s }}</p>
         </div>
       </div>
     </SiteSection>

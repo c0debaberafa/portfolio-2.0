@@ -117,7 +117,7 @@ export interface Proposal {
     handoverTitle: string;
     handover: string[];
     supportTitle: string;
-    support: string;
+    support: string[];
   };
   working: {
     title: string;

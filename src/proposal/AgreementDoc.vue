@@ -21,8 +21,8 @@ const a = props.proposal.agreement;
   </header>
 
   <main id="agreement-text" class="relative z-10 mx-auto max-w-[920px] px-6 pb-24">
-    <header class="pb-12 pt-14 md:pt-24">
-      <span class="tora-mark mb-8 !hidden h-9 w-9 print:!inline-block" aria-hidden="true" />
+    <header class="pb-12 pt-14 md:pt-24 print:pb-6 print:pt-0">
+      <span class="tora-mark mb-6 !hidden h-9 w-9 print:!inline-block" aria-hidden="true" />
       <p class="text-muted">{{ a.kind }}</p>
       <h1 tabindex="-1" class="mt-4 text-[40px] font-medium leading-[1.1] tracking-tight outline-none">{{ a.title }}</h1>
       <p class="mt-6 max-w-[66ch]">{{ a.intro }}</p>
