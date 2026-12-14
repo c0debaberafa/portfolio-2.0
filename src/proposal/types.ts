@@ -30,6 +30,7 @@ export interface CartIdea {
 
 export interface Proposal {
   client: string;
+  pageTitle: string;
   preparedFor: string;
   kind: string;
   title: string;
@@ -73,7 +74,7 @@ export interface Proposal {
   direction: {
     title: string;
     body: string;
-    journeyTitle: string;
+    references: string;
     journey: { title: string; body: string }[];
     note: string;
   };

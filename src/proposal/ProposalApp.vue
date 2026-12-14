@@ -8,6 +8,8 @@ import type { Unlocked } from "./types";
 
 // Remembered for this tab only, so a refresh doesn't ask again.
 const KEY = "proposal-password";
+// The client is only named in the tab once the proposal is open.
+const lockedTitle = document.title;
 
 const unlocked = ref<Unlocked | null>(null);
 const visible = ref(false);
@@ -21,7 +23,10 @@ async function unlock(candidate: string) {
   error.value = "";
   try {
     unlocked.value = await decrypt(candidate);
-    if (unlocked.value) sessionStorage.setItem(KEY, candidate);
+    if (unlocked.value) {
+      sessionStorage.setItem(KEY, candidate);
+      document.title = unlocked.value.proposal.pageTitle;
+    }
     return !!unlocked.value;
   } finally {
     busy.value = false;
@@ -54,6 +59,7 @@ onMounted(async () => {
 function lock() {
   sessionStorage.removeItem(KEY);
   password.value = "";
+  document.title = lockedTitle;
   unlocked.value = null;
   window.scrollTo(0, 0);
 }

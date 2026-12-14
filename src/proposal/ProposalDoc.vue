@@ -110,12 +110,14 @@ async function downloadPdf() {
           :aria-current="active === n.href ? 'location' : undefined"
           >{{ n.label }}</a
         >
-        <a
-          :href="askHref"
-          class="say-hi rounded-full border border-line px-3 py-1 text-fg hover:border-accent hover:text-accent"
-          :class="{ 'is-active': active === '#contact' }"
-          >{{ p.close.ask }}</a
+        <button
+          type="button"
+          class="rounded-full bg-accent px-4 py-1.5 font-medium text-white transition-colors hover:bg-fg"
+          aria-live="polite"
+          @click="downloadPdf"
         >
+          {{ pdfLabel }}
+        </button>
       </div>
     </nav>
   </header>
@@ -143,7 +145,7 @@ async function downloadPdf() {
           class="no-print rounded-full bg-fg px-5 py-2.5 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
           >{{ p.heroCta }}</a
         >
-        <button type="button" class="link no-print" aria-live="polite" @click="downloadPdf">{{ pdfLabel }}</button>
+        <a :href="askHref" class="link no-print">{{ p.close.ask }}</a>
         <dl class="flex flex-wrap gap-x-8 gap-y-2">
           <div v-for="f in p.facts" :key="f.label">
             <dt class="text-xs text-faint">{{ f.label }}</dt>
@@ -356,17 +358,17 @@ async function downloadPdf() {
     </SiteSection>
 
     <SiteSection id="direction" index="05" :title="p.direction.title">
-      <p class="max-w-[66ch]"><RichText :text="p.direction.body" /></p>
-      <h3 class="mt-12 font-medium">{{ p.direction.journeyTitle }}</h3>
-      <ol class="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+      <p class="max-w-[66ch]">{{ p.direction.body }}</p>
+      <ol class="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
         <li v-for="(j, i) in p.direction.journey" :key="j.title" class="border-t border-line pt-4">
-          <h4 class="font-medium">
+          <h3 class="font-medium">
             <span class="mr-2 tabular-nums text-accent">{{ i + 1 }}</span>{{ j.title }}
-          </h4>
+          </h3>
           <p class="mt-1 text-muted">{{ j.body }}</p>
         </li>
       </ol>
       <p class="mt-10 max-w-[66ch] text-muted">{{ p.direction.note }}</p>
+      <p class="mt-4 max-w-[66ch] text-muted"><RichText :text="p.direction.references" /></p>
     </SiteSection>
 
     <SiteSection id="timeline" index="06" :title="p.timeline.title">
