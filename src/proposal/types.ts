@@ -1,44 +1,74 @@
 // Shape of the decrypted proposal. The text itself never lives in this repo:
-// see scripts/encrypt-proposal.mjs. Strings may contain [label](https://…) links.
+// see scripts/encrypt-proposal.mjs.
 export interface Package {
   name: string;
+  tagline: string;
   price: string;
-  start: string;
-  completion: string;
   duration: string;
-  body: string;
-  modules: string;
+  points: string[];
+  note: string;
+  payments: string[];
   recommended?: boolean;
 }
 
-// What the password unlocks: the text, and the key to the encrypted PDF.
+export interface PdfKey {
+  key: string;
+  iv: string;
+}
+
+// What the password unlocks: the text, and the keys to the encrypted PDFs.
 export interface Unlocked {
   proposal: Proposal;
-  pdf: { key: string; iv: string };
+  pdfs: { proposal: PdfKey; agreement: PdfKey };
 }
 
 // Images are data URIs, so they stay inside the encrypted payload.
+export interface Bag {
+  name: string;
+  image: string;
+}
+
 export interface CartIdea {
   title: string;
   item: { name: string; detail: string; price: string; image: string };
   prompt: string;
-  options: { name: string; image: string }[];
+  options: Bag[];
   add: string;
   checkout: string;
   total: string;
 }
 
-export interface DashboardIdea {
+// The two versions compared in the proposed experiment.
+export interface PairIdea {
+  own: {
+    label: string;
+    title: string;
+    heading: string;
+    bags: (Bag & { chosen: boolean })[];
+    add: string;
+    added: string;
+    footer: string;
+  };
+  suggested: {
+    label: string;
+    title: string;
+    heading: string;
+    pairs: { name: string; bags: Bag[] }[];
+    actions: string;
+    footer: string;
+  };
+}
+
+export interface Agreement {
+  // Full address, for the printed proposal.
+  url: string;
+  pageTitle: string;
   title: string;
-  note: string;
-  period: string;
-  stats: { label: string; value: string }[];
-  stockTitle: string;
-  soldLabel: string;
-  leftLabel: string;
-  stock: { name: string; sold: string; left: string }[];
-  promoTitle: string;
-  promos: { name: string; when: string; status: string; on: boolean }[];
+  kind: string;
+  status: string;
+  intro: string;
+  back: string;
+  items: { title: string; body: string[] }[];
 }
 
 export interface Proposal {
@@ -48,19 +78,9 @@ export interface Proposal {
   kind: string;
   preparedBy: string;
   title: string;
-  intro: string;
+  intro: string[];
   heroCta: string;
   facts: { label: string; value: string }[];
-  recommendation: {
-    label: string;
-    name: string;
-    price: string;
-    priceNote: string;
-    terms: string;
-    body: string;
-  };
-  // An email link: asking is never a booking.
-  enquiry: { label: string; subject: string; body: string; note: string };
   findings: {
     title: string;
     intro: string;
@@ -68,80 +88,48 @@ export interface Proposal {
     note: string;
     idea: { title: string; body: string; caption: string; cart: CartIdea };
   };
-  modules: {
-    title: string;
-    intro: string;
-    items: { name: string; body: string }[];
-    flexTitle: string;
-    flex: string;
-  };
+  proof: { title: string; name: string; href: string; body: string };
   packages: {
     title: string;
     intro: string;
-    columns: { name: string; covers: string; duration: string; price: string };
+    recommended: string;
     items: Package[];
-    terms: { label: string; value: string }[];
-  };
-  scope: {
-    title: string;
-    firstColumn: string;
-    // One value per package, in the same order as packages.items.
-    rows: { label: string; values: string[] }[];
-    allTitle: string;
-    all: string[];
-    noteTitle: string;
-    note: string;
+    shared: string;
+    // An email link: asking is never a booking.
+    cta: string;
+    ctaSubject: string;
+    ctaNote: string;
   };
   fullLook: {
     title: string;
-    intro: string;
-    points: { title: string; body: string }[];
-    caption: string;
-    dashboard: DashboardIdea;
-    version: {
-      title: string;
-      intro: string;
-      groups: { title: string; items: string[] }[];
-      notes: { title: string; body: string }[];
-    };
-    checks: { title: string; items: string[] };
-    nextTitle: string;
-    next: string;
-  };
-  direction: {
-    title: string;
+    tagline: string;
     body: string;
-    references: string;
-    journey: { title: string; body: string }[];
-    note: string;
+    question: string;
+    pair: PairIdea;
+    caption: string;
+    stepsTitle: string;
+    steps: { title: string; body: string }[];
+    noteTitle: string;
+    notes: string[];
   };
   timeline: {
     title: string;
     intro: string;
-    weeks: number;
-    reviewLabel: string;
-    needLabel: string;
-    items: { title: string; target: string; from: number; to: number; review: string; need: string }[];
-    note: string;
-  };
-  handover: {
-    title: string;
-    items: string[];
+    columns: string[];
+    items: { title: string; tag?: string; body: string; need: string }[];
+    handoverTitle: string;
+    handover: string[];
     supportTitle: string;
-    support: string[];
+    support: string;
   };
-  proof: { title: string; name: string; href: string; body: string };
-  terms: {
-    summary: { label: string; value: string }[];
+  working: {
     title: string;
-    intro: string;
-    items: { q: string; a: string[] }[];
+    points: { label: string; value: string }[];
+    moreTitle: string;
+    more: string[];
+    agreementLead: string;
+    agreementLabel: string;
   };
-  close: {
-    title: string;
-    steps: string[];
-    ask: string;
-    note: string;
-    version: string;
-  };
+  close: { title: string; body: string; cta: string; version: string };
+  agreement: Agreement;
 }

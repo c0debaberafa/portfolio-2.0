@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ParticleField from "../components/ParticleField.vue";
+import AgreementDoc from "./AgreementDoc.vue";
 import ProposalDoc from "./ProposalDoc.vue";
 import { decrypt } from "./decrypt";
 import { profile } from "../content";
@@ -18,6 +19,24 @@ const error = ref("");
 const busy = ref(true);
 const input = ref<HTMLInputElement>();
 
+// #agreement opens the working agreement; every other link is in the proposal.
+const hash = ref(location.hash);
+const showAgreement = computed(() => hash.value === "#agreement");
+const onHash = () => (hash.value = location.hash);
+onMounted(() => window.addEventListener("hashchange", onHash));
+onBeforeUnmount(() => window.removeEventListener("hashchange", onHash));
+
+watch([unlocked, showAgreement], async ([open, agreement], [wasOpen]) => {
+  if (!open) return;
+  document.title = agreement ? open.proposal.agreement.pageTitle : open.proposal.pageTitle;
+  // Swapping documents loses the browser's own jump to the link, so do it here.
+  await nextTick();
+  const target = !agreement && hash.value ? document.getElementById(hash.value.slice(1)) : null;
+  if (target) target.scrollIntoView({ behavior: "instant" });
+  else if (agreement || wasOpen) window.scrollTo({ top: 0, behavior: "instant" });
+  if (agreement) document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
+});
+
 async function unlock(candidate: string) {
   busy.value = true;
   error.value = "";
@@ -25,7 +44,6 @@ async function unlock(candidate: string) {
     unlocked.value = await decrypt(candidate);
     if (unlocked.value) {
       sessionStorage.setItem(KEY, candidate);
-      document.title = unlocked.value.proposal.pageTitle;
     }
     return !!unlocked.value;
   } finally {
@@ -38,7 +56,6 @@ async function submit() {
   if (!password.value.trim()) {
     error.value = "Enter the password to open the proposal.";
   } else if (await unlock(password.value)) {
-    window.scrollTo(0, 0);
     return;
   } else {
     error.value = "That password doesn’t match. Check it and try again.";
@@ -67,7 +84,17 @@ function lock() {
 
 <template>
   <ParticleField />
-  <ProposalDoc v-if="unlocked" :proposal="unlocked.proposal" :pdf="unlocked.pdf" @lock="lock" />
+  <AgreementDoc
+    v-if="unlocked && showAgreement"
+    :proposal="unlocked.proposal"
+    :pdf="unlocked.pdfs.agreement"
+  />
+  <ProposalDoc
+    v-else-if="unlocked"
+    :proposal="unlocked.proposal"
+    :pdf="unlocked.pdfs.proposal"
+    @lock="lock"
+  />
 
   <main
     v-else

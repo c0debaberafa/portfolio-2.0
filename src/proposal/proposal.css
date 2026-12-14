@@ -13,24 +13,39 @@ html.paper {
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 
-.terms summary {
+.more summary {
   list-style: none;
   cursor: pointer;
 }
-.terms summary::-webkit-details-marker {
+.more summary::-webkit-details-marker {
   display: none;
 }
-.terms .sign {
+.more .sign {
   transition: transform 0.25s ease;
 }
-.terms details[open] .sign {
+.more[open] .sign {
   transform: rotate(45deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .terms .sign {
+  .more .sign {
     transition: none;
   }
+}
+
+/* List marker used across both documents. */
+.paper .dash {
+  position: relative;
+  padding-left: 20px;
+}
+.paper .dash::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 10px;
+  height: 1px;
+  background: var(--accent);
 }
 
 /* Email enquiry: quieter than the filled buttons. A plain link on paper. */
@@ -89,19 +104,27 @@ html.paper {
     break-inside: avoid;
     break-after: avoid;
   }
+  .paper #findings,
   .paper #packages,
   .paper #full-look {
     break-before: page;
     border-top: 0;
     padding-top: 0;
   }
+  .paper .package .price {
+    font-size: 30px;
+  }
+  .paper .package .dash {
+    padding-left: 14px;
+  }
+  .paper .package .dash::before {
+    width: 7px;
+  }
   .paper li,
   .paper tr,
   .paper dl > div,
-  .paper .terms p,
   .paper figure,
-  .paper .version,
-  .paper #proof,
+  .paper .more,
   .paper #contact {
     break-inside: avoid;
   }
@@ -116,7 +139,8 @@ html.paper {
     break-after: avoid;
   }
   /* These sit beside their text, so they must not hold the whole list together. */
-  .paper #modules li h3 {
+  .paper li h2,
+  .paper li h3 {
     break-after: auto;
   }
   .paper p {
@@ -124,10 +148,13 @@ html.paper {
     widows: 3;
   }
   .paper #findings li > img {
-    width: 62%;
+    width: 56%;
   }
   .paper .cart {
     zoom: 0.82;
+  }
+  .paper .pair {
+    zoom: 0.7;
   }
   .paper .enquire {
     display: inline;

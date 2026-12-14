@@ -1,13 +1,14 @@
-// Encrypts private/proposal.mjs, and a PDF of the finished page, for publishing.
+// Encrypts private/proposal.mjs, and PDFs of the finished proposal and working
+// agreement, for publishing.
 //
 // This repo and the built site are public, so the proposal is only ever
 // committed encrypted; the browser decrypts it with the password.
 //
-//   private/proposal.mjs      the text (git-ignored)
+//   private/proposal.mjs      the text of both (git-ignored)
 //   private/password.txt      the password (git-ignored)
-//   private/proposal.pdf      the PDF, to check or email (git-ignored)
+//   private/*.pdf             the PDFs, to check or email (git-ignored)
 //   src/proposal/payload.json the encrypted text (committed)
-//   public/proposal.bin       the encrypted PDF (committed)
+//   public/{proposal,agreement}.bin  the encrypted PDFs (committed)
 //
 // Run `npm run proposal` after changing the text, password or page design.
 // Needs Google Chrome, which prints the PDF.
@@ -37,14 +38,9 @@ if (password.length < 12) {
 }
 
 const { default: proposal } = await import(file("private/proposal.mjs"));
-const columns = proposal.packages.items.length;
-for (const row of proposal.scope.rows) {
-  if (row.values.length !== columns) throw new Error(`"${row.label}" needs ${columns} values`);
-}
 
-// The PDF has its own random key, which travels inside the encrypted text.
-const pdfKey = random(32);
-const pdfIv = random(12);
+// Each PDF has its own random key, which travels inside the encrypted text.
+const documents = ["proposal", "agreement"].map((name) => ({ name, key: random(32), iv: random(12) }));
 
 const salt = random(16);
 const iv = random(12);
@@ -56,7 +52,10 @@ const key = await crypto.subtle.deriveKey(
   false,
   ["encrypt"],
 );
-const unlocked = { proposal, pdf: { key: b64(pdfKey), iv: b64(pdfIv) } };
+const unlocked = {
+  proposal,
+  pdfs: Object.fromEntries(documents.map((d) => [d.name, { key: b64(d.key), iv: b64(d.iv) }])),
+};
 const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(unlocked)));
 writeFileSync(
   file("src/proposal/payload.json"),
@@ -64,17 +63,19 @@ writeFileSync(
 );
 console.log("Wrote src/proposal/payload.json");
 
-const pdf = await printPage();
-writeFileSync(file("private/proposal.pdf"), pdf);
-const aes = await crypto.subtle.importKey("raw", pdfKey, "AES-GCM", false, ["encrypt"]);
-writeFileSync(
-  file("public/proposal.bin"),
-  Buffer.from(await crypto.subtle.encrypt({ name: "AES-GCM", iv: pdfIv }, aes, pdf)),
-);
-console.log("Wrote private/proposal.pdf and public/proposal.bin");
+const printed = await printPages();
+for (const { name, key, iv } of documents) {
+  writeFileSync(file(`private/${name}.pdf`), printed[name]);
+  const aes = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
+  writeFileSync(
+    file(`public/${name}.bin`),
+    Buffer.from(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, printed[name])),
+  );
+  console.log(`Wrote private/${name}.pdf and public/${name}.bin`);
+}
 
-// Opens the real page in headless Chrome, unlocks it and prints it to A4.
-async function printPage() {
+// Opens the real page in headless Chrome, unlocks it and prints both documents to A4.
+async function printPages() {
   const server = await createServer({
     root: fileURLToPath(root),
     logLevel: "error",
@@ -130,13 +131,19 @@ async function printPage() {
     await until("!!document.querySelector('#packages')");
     await run("document.fonts.ready.then(() => true)");
     // The layout, text size and margins come from the print styles in proposal.css.
-    const { data: printed } = await send("Page.printToPDF", {
-      printBackground: true,
-      paperWidth: 8.27,
-      paperHeight: 11.69,
-      preferCSSPageSize: true,
-    });
-    return Buffer.from(printed, "base64");
+    const print = async () => {
+      const { data } = await send("Page.printToPDF", {
+        printBackground: true,
+        paperWidth: 8.27,
+        paperHeight: 11.69,
+        preferCSSPageSize: true,
+      });
+      return Buffer.from(data, "base64");
+    };
+    const proposal = await print();
+    await run('location.hash = "#agreement"');
+    await until("!!document.querySelector('#agreement-text')");
+    return { proposal, agreement: await print() };
   } finally {
     chrome.removeAllListeners("exit");
     const closed = new Promise((resolve) => chrome.once("exit", resolve));

@@ -1,4 +1,4 @@
-import type { Unlocked } from "./types";
+import type { PdfKey, Unlocked } from "./types";
 import payload from "./payload.json";
 
 const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -34,8 +34,8 @@ export async function decrypt(password: string): Promise<Unlocked | null> {
   }
 }
 
-export async function decryptPdf({ key, iv }: Unlocked["pdf"]): Promise<Blob> {
-  const response = await fetch("/proposal.bin");
+export async function decryptPdf(file: string, { key, iv }: PdfKey): Promise<Blob> {
+  const response = await fetch(file);
   if (!response.ok) throw new Error(`PDF request failed: ${response.status}`);
   const aes = await crypto.subtle.importKey("raw", bytes(key), "AES-GCM", false, ["decrypt"]);
   const pdf = await crypto.subtle.decrypt(
