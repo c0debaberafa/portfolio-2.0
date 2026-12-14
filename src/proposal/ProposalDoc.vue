@@ -328,7 +328,7 @@ async function downloadPdf() {
           </tr>
         </tbody>
       </table>
-      <div class="mt-12 grid gap-x-8 gap-y-3 md:grid-cols-2">
+      <div class="mt-12 grid break-inside-avoid gap-x-8 gap-y-3 md:grid-cols-2">
         <h3 class="font-medium">{{ p.scope.allTitle }}</h3>
         <ul class="space-y-1.5">
           <li
