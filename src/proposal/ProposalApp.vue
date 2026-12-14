@@ -1,0 +1,104 @@
+<script setup lang="ts">
+import { nextTick, onMounted, ref } from "vue";
+import ParticleField from "../components/ParticleField.vue";
+import ProposalDoc from "./ProposalDoc.vue";
+import { decrypt } from "./decrypt";
+import { profile } from "../content";
+import type { Proposal } from "./types";
+
+// Remembered for this tab only, so a refresh doesn't ask again.
+const KEY = "proposal-password";
+
+const proposal = ref<Proposal | null>(null);
+const password = ref("");
+const error = ref("");
+const busy = ref(true);
+const input = ref<HTMLInputElement>();
+
+async function unlock(candidate: string) {
+  busy.value = true;
+  error.value = "";
+  try {
+    proposal.value = await decrypt(candidate);
+    if (proposal.value) sessionStorage.setItem(KEY, candidate);
+    return !!proposal.value;
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function submit() {
+  if (busy.value) return;
+  if (!password.value.trim()) {
+    error.value = "Enter the password to open the proposal.";
+  } else if (await unlock(password.value)) {
+    window.scrollTo(0, 0);
+    return;
+  } else {
+    error.value = "That password doesn’t match. Check it and try again.";
+  }
+  await nextTick();
+  input.value?.select();
+}
+
+onMounted(async () => {
+  const saved = sessionStorage.getItem(KEY);
+  if (saved && (await unlock(saved))) return;
+  sessionStorage.removeItem(KEY);
+  busy.value = false;
+  await nextTick();
+  input.value?.focus();
+});
+
+function lock() {
+  sessionStorage.removeItem(KEY);
+  password.value = "";
+  proposal.value = null;
+  window.scrollTo(0, 0);
+}
+</script>
+
+<template>
+  <ParticleField />
+  <ProposalDoc v-if="proposal" :proposal="proposal" @lock="lock" />
+
+  <main
+    v-else
+    class="relative z-10 mx-auto flex min-h-[100svh] max-w-[400px] flex-col justify-center px-6 py-16"
+  >
+    <a href="/" class="self-start" :aria-label="`${profile.name}, home`">
+      <span class="tora-mark h-10 w-10" aria-hidden="true" />
+    </a>
+    <h1 class="mt-8 text-[40px] font-medium leading-[1.1] tracking-tight">Private proposal</h1>
+    <p class="mt-4 text-muted">Enter the password you were sent to open it.</p>
+    <form class="mt-8" novalidate @submit.prevent="submit">
+      <label for="password" class="font-medium">Password</label>
+      <div class="mt-2 flex gap-2">
+        <input
+          id="password"
+          ref="input"
+          v-model="password"
+          type="password"
+          autocomplete="current-password"
+          autocapitalize="none"
+          spellcheck="false"
+          class="h-12 min-w-0 flex-1 rounded-full border border-faint bg-transparent px-5 font-mono text-base"
+          :aria-invalid="!!error"
+          aria-describedby="password-error"
+        />
+        <button
+          type="submit"
+          class="h-12 rounded-full bg-fg px-6 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
+          :aria-busy="busy"
+        >
+          {{ busy ? "Opening" : "Open" }}
+        </button>
+      </div>
+      <p id="password-error" role="alert" class="mt-3 min-h-[1.65em] text-accent">{{ error }}</p>
+    </form>
+    <p class="mt-6 text-muted">
+      Don’t have it?
+      <a class="link" :href="`mailto:${profile.email}?subject=Proposal%20password`">Email me</a>.
+    </p>
+  </main>
+</template>

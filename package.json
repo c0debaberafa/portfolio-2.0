@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "proposal": "node scripts/encrypt-proposal.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",

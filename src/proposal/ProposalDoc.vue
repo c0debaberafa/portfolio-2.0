@@ -1,0 +1,395 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import SiteSection from "../components/SiteSection.vue";
+import RichText from "./RichText";
+import { profile } from "../content";
+import { useActiveSection } from "../useActiveSection";
+import type { Proposal } from "./types";
+
+const props = defineProps<{ proposal: Proposal }>();
+defineEmits<{ lock: [] }>();
+const p = props.proposal;
+
+const nav = [
+  { label: "Packages", href: "#packages" },
+  { label: "Scope", href: "#scope" },
+  { label: "Timeline", href: "#timeline" },
+  { label: "Terms", href: "#terms" },
+];
+const active = useActiveSection(
+  {
+    packages: "#packages",
+    scope: "#scope",
+    direction: "#scope",
+    timeline: "#timeline",
+    handover: "#timeline",
+    terms: "#terms",
+    contact: "#contact",
+  },
+  "#contact",
+);
+
+const mail = (subject: string, body = "") =>
+  `mailto:${profile.email}?subject=${encodeURIComponent(subject)}` +
+  (body ? `&body=${encodeURIComponent(body)}` : "");
+const askHref = mail(`Question about the ${p.client} proposal`);
+const chooseHref = (name: string) =>
+  mail(`${p.client}: ${name}`, `Hi Rafa,\n\nWe’re interested in ${name}.\n\nOur priorities are:\n`);
+
+const recommended = Math.max(0, p.packages.items.findIndex((x) => x.recommended));
+// On phones the scope table shows one package at a time.
+const picked = ref(recommended);
+
+const weeks = (from: number, to: number) =>
+  Array.from({ length: p.timeline.weeks }, (_, i) => i + 1 >= from && i + 1 <= to);
+
+const terms = ref<HTMLElement>();
+const openTerms = ref<boolean[]>(p.terms.items.map(() => false));
+const allOpen = computed(() => openTerms.value.every(Boolean));
+const setAll = (open: boolean) => (openTerms.value = p.terms.items.map(() => open));
+
+// Printed copies include every term, then the page goes back to how it was.
+let beforePrint: boolean[] = [];
+function expandForPrint() {
+  beforePrint = [...openTerms.value];
+  terms.value?.querySelectorAll("details").forEach((d) => (d.open = true));
+}
+function restoreAfterPrint() {
+  terms.value?.querySelectorAll("details").forEach((d, i) => (d.open = beforePrint[i] ?? false));
+}
+onMounted(() => {
+  window.addEventListener("beforeprint", expandForPrint);
+  window.addEventListener("afterprint", restoreAfterPrint);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("beforeprint", expandForPrint);
+  window.removeEventListener("afterprint", restoreAfterPrint);
+});
+const print = () => window.print();
+</script>
+
+<template>
+  <header class="no-print sticky top-0 z-20 border-b border-line bg-bg/80 backdrop-blur-md">
+    <nav
+      class="mx-auto flex h-14 max-w-[920px] items-center justify-between px-6"
+      aria-label="Proposal"
+    >
+      <a href="/" class="flex" :aria-label="`${profile.name}, home`">
+        <span class="tora-mark h-7 w-7" aria-hidden="true" />
+      </a>
+      <div class="flex items-center gap-5 text-muted">
+        <a
+          v-for="n in nav"
+          :key="n.href"
+          :href="n.href"
+          class="nav-link hidden hover:text-fg sm:inline"
+          :class="{ 'is-active': active === n.href }"
+          :aria-current="active === n.href ? 'location' : undefined"
+          >{{ n.label }}</a
+        >
+        <a
+          :href="askHref"
+          class="say-hi rounded-full border border-line px-3 py-1 text-fg hover:border-accent hover:text-accent"
+          :class="{ 'is-active': active === '#contact' }"
+          >{{ p.close.ask }}</a
+        >
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="relative z-10 mx-auto max-w-[920px] px-6">
+    <section class="pb-14 pt-14 md:pb-20 md:pt-24">
+      <p class="enter">
+        <span class="font-medium text-accent">{{ p.preparedFor }}</span>
+        <span class="block text-muted">{{ p.kind }}</span>
+      </p>
+      <h1
+        class="enter mt-6 max-w-[18ch] text-[40px] font-medium leading-[1.1] tracking-tight"
+        style="--d: 100ms"
+      >
+        {{ p.title }}
+      </h1>
+      <p class="enter mt-6 max-w-[62ch] text-muted" style="--d: 200ms">{{ p.intro }}</p>
+      <div
+        class="enter mt-8 flex flex-wrap items-center gap-x-8 gap-y-5"
+        style="--d: 300ms"
+      >
+        <a
+          href="#packages"
+          class="no-print rounded-full bg-fg px-5 py-2.5 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
+          >{{ p.heroCta }}</a
+        >
+        <dl class="flex flex-wrap gap-x-8 gap-y-2">
+          <div v-for="f in p.facts" :key="f.label">
+            <dt class="text-xs text-faint">{{ f.label }}</dt>
+            <dd class="tabular-nums">{{ f.value }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div
+        class="enter mt-16 grid gap-x-8 gap-y-5 border-t-2 border-fg pt-6 md:grid-cols-[1fr_1fr]"
+        style="--d: 400ms"
+      >
+        <div>
+          <h2 class="text-muted">
+            {{ p.recommendation.label }}:
+            <span class="font-medium text-fg">{{ p.recommendation.name }}</span>
+          </h2>
+          <p class="mt-2 text-[40px] font-medium leading-tight tabular-nums tracking-tight">
+            {{ p.recommendation.price }}
+          </p>
+          <p class="text-muted">{{ p.recommendation.priceNote }}</p>
+        </div>
+        <div class="max-w-[52ch] md:pt-1">
+          <p>{{ p.recommendation.body }}</p>
+          <p class="mt-3 text-muted">{{ p.recommendation.terms }}</p>
+        </div>
+      </div>
+    </section>
+
+    <SiteSection id="benefits" index="01" :title="p.benefits.title">
+      <dl>
+        <div
+          v-for="b in p.benefits.items"
+          :key="b.title"
+          class="grid gap-x-6 gap-y-1 border-t border-line py-5 first:border-t-0 first:pt-0 sm:grid-cols-[168px_1fr]"
+        >
+          <dt class="font-medium">{{ b.title }}</dt>
+          <dd class="text-muted">{{ b.body }}</dd>
+        </div>
+      </dl>
+    </SiteSection>
+
+    <SiteSection id="packages" index="02" :title="p.packages.title" wide>
+      <p class="max-w-[62ch] text-muted">{{ p.packages.intro }}</p>
+      <div class="mt-8 grid md:mt-16 md:grid-cols-3 md:items-stretch">
+        <article
+          v-for="pkg in p.packages.items"
+          :key="pkg.name"
+          class="flex flex-col border-line"
+          :class="
+            pkg.recommended
+              ? 'ink -mx-2 my-2 rounded-2xl p-6 sm:mx-0 md:-my-5 md:px-7 md:py-11'
+              : 'border-y py-8 md:px-7 md:py-6 md:first:pl-0 md:last:pr-0'
+          "
+        >
+          <div class="flex items-baseline justify-between gap-3">
+            <h3 class="font-medium">{{ pkg.name }}</h3>
+            <span v-if="pkg.recommended" class="text-xs text-accent">Recommended</span>
+          </div>
+          <p class="mt-3 text-[40px] font-medium leading-tight tabular-nums tracking-tight">
+            {{ pkg.price }}
+          </p>
+          <p class="text-muted">{{ pkg.duration }}</p>
+          <p class="mt-6"><RichText :text="pkg.body" /></p>
+          <p class="mt-4 text-muted">{{ pkg.best }}</p>
+          <div class="no-print mt-auto pt-8">
+            <a
+              :href="chooseHref(pkg.name)"
+              class="block rounded-full border px-4 py-2.5 text-center font-medium transition-colors"
+              :class="
+                pkg.recommended
+                  ? 'border-fg bg-fg text-bg hover:border-accent hover:bg-accent'
+                  : 'border-faint hover:border-accent hover:text-accent'
+              "
+              >{{ pkg.cta }}</a
+            >
+          </div>
+        </article>
+      </div>
+
+      <div class="mt-14 grid gap-x-8 gap-y-4 md:mt-20 md:grid-cols-[168px_1fr]">
+        <h3 class="font-medium">{{ p.essentials.title }}</h3>
+        <ul class="grid gap-x-8 gap-y-4 text-muted sm:grid-cols-2">
+          <li v-for="e in p.essentials.items" :key="e">{{ e }}</li>
+        </ul>
+      </div>
+    </SiteSection>
+
+    <SiteSection id="scope" index="03" :title="p.scope.title" wide>
+      <div
+        class="no-print sticky top-14 z-10 -mx-6 grid grid-cols-3 border-b border-line bg-bg px-6 md:hidden"
+        role="group"
+        aria-label="Package shown"
+      >
+        <button
+          v-for="(pkg, i) in p.packages.items"
+          :key="pkg.name"
+          type="button"
+          class="-mb-px border-b-2 py-3 text-left transition-colors"
+          :class="picked === i ? 'border-accent font-medium' : 'border-transparent text-muted'"
+          :aria-pressed="picked === i"
+          @click="picked = i"
+        >
+          {{ pkg.name.replace(/^The /, "") }}
+        </button>
+      </div>
+      <table class="w-full table-fixed border-collapse text-left">
+        <thead class="hidden md:table-header-group print:table-header-group">
+          <tr>
+            <th
+              scope="col"
+              class="sticky top-14 w-[25%] border-b border-fg bg-bg py-4 pr-4 font-medium print:static"
+            >
+              {{ p.scope.firstColumn }}
+            </th>
+            <th
+              v-for="pkg in p.packages.items"
+              :key="pkg.name"
+              scope="col"
+              class="sticky top-14 border-b border-fg bg-bg px-4 py-4 font-medium print:static print:px-3"
+              :class="{ 'text-accent': pkg.recommended }"
+            >
+              {{ pkg.name }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in p.scope.rows" :key="row.label" class="border-b border-line align-top">
+            <th scope="row" class="py-3.5 pr-4 font-normal text-muted md:text-fg">
+              {{ row.label }}
+            </th>
+            <td
+              v-for="(value, i) in row.values"
+              :key="i"
+              class="py-3.5 tabular-nums md:px-4 print:px-3"
+              :class="[
+                i === picked ? '' : 'hidden md:table-cell print:table-cell',
+                p.packages.items[i]?.recommended ? '' : 'md:text-muted',
+              ]"
+            >
+              <template v-if="value === '—'">
+                <span aria-hidden="true">—</span><span class="sr-only">Not included</span>
+              </template>
+              <template v-else>{{ value }}</template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="mt-12 grid gap-x-8 gap-y-3 md:grid-cols-2">
+        <h3 class="max-w-[30ch] font-medium">{{ p.scope.noteTitle }}</h3>
+        <p class="text-muted">{{ p.scope.note }}</p>
+      </div>
+    </SiteSection>
+
+    <SiteSection id="direction" index="04" :title="p.direction.title">
+      <p class="max-w-[66ch]"><RichText :text="p.direction.body" /></p>
+      <h3 class="mt-12 font-medium">{{ p.direction.journeyTitle }}</h3>
+      <ol class="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+        <li v-for="(j, i) in p.direction.journey" :key="j.title" class="border-t border-line pt-4">
+          <h4 class="font-medium">
+            <span class="mr-2 tabular-nums text-accent">{{ i + 1 }}</span>{{ j.title }}
+          </h4>
+          <p class="mt-1 text-muted">{{ j.body }}</p>
+        </li>
+      </ol>
+      <p class="mt-10 max-w-[66ch] text-muted">{{ p.direction.note }}</p>
+    </SiteSection>
+
+    <SiteSection id="timeline" index="05" :title="p.timeline.title">
+      <p class="max-w-[66ch]">{{ p.timeline.intro }}</p>
+      <ol class="mt-10">
+        <li v-for="(m, i) in p.timeline.items" :key="m.title" class="pb-10">
+          <div class="flex gap-1" aria-hidden="true">
+            <span
+              v-for="(on, w) in weeks(m.from, m.to)"
+              :key="w"
+              class="h-1 flex-1 rounded-full"
+              :class="on ? 'bg-accent' : 'bg-line'"
+              style="print-color-adjust: exact; -webkit-print-color-adjust: exact"
+            />
+          </div>
+          <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3 class="font-medium">{{ i + 1 }}. {{ m.title }}</h3>
+            <span class="text-muted">{{ m.target }}</span>
+          </div>
+          <dl class="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            <div>
+              <dt class="text-xs text-faint">{{ p.timeline.reviewLabel }}</dt>
+              <dd class="mt-1 text-muted">{{ m.review }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-faint">{{ p.timeline.needLabel }}</dt>
+              <dd class="mt-1 text-muted">{{ m.need }}</dd>
+            </div>
+          </dl>
+        </li>
+      </ol>
+      <p class="max-w-[66ch] border-t border-line pt-6 text-muted">{{ p.timeline.note }}</p>
+    </SiteSection>
+
+    <SiteSection id="handover" index="06" :title="p.handover.title">
+      <ul class="space-y-3">
+        <li
+          v-for="item in p.handover.items"
+          :key="item"
+          class="relative max-w-[66ch] pl-5 before:absolute before:left-0 before:top-[0.8em] before:h-px before:w-2.5 before:bg-accent"
+        >
+          {{ item }}
+        </li>
+      </ul>
+      <h3 class="mt-12 font-medium">{{ p.handover.supportTitle }}</h3>
+      <p v-for="s in p.handover.support" :key="s" class="mt-3 max-w-[66ch] text-muted">{{ s }}</p>
+    </SiteSection>
+
+    <SiteSection id="terms" index="07" :title="p.terms.title">
+      <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+        <p class="max-w-[44ch]">{{ p.terms.intro }}</p>
+        <button type="button" class="link no-print" @click="setAll(!allOpen)">
+          {{ allOpen ? "Close all" : "Open all" }}
+        </button>
+      </div>
+      <div ref="terms" class="terms mt-8 border-b border-line">
+        <details
+          v-for="(t, i) in p.terms.items"
+          :key="t.q"
+          :open="openTerms[i]"
+          class="border-t border-line"
+          @toggle="openTerms[i] = ($event.target as HTMLDetailsElement).open"
+        >
+          <summary class="flex items-baseline justify-between gap-6 py-4 transition-colors hover:text-accent">
+            <h3 class="font-medium">{{ t.q }}</h3>
+            <span class="sign no-print text-accent" aria-hidden="true">+</span>
+          </summary>
+          <div class="max-w-[68ch] space-y-3 pb-7 pr-6 text-muted">
+            <p v-for="a in t.a" :key="a"><RichText :text="a" /></p>
+          </div>
+        </details>
+      </div>
+    </SiteSection>
+
+    <section id="contact" class="scroll-mt-20 border-t border-line py-16 md:py-24">
+      <h2 class="text-[40px] font-medium leading-[1.1] tracking-tight">{{ p.close.title }}</h2>
+      <p class="mt-5 max-w-[62ch]">{{ p.close.body }}</p>
+      <div class="no-print mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a
+          href="#packages"
+          class="rounded-full bg-fg px-5 py-2.5 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
+          >{{ p.close.choose }}</a
+        >
+        <a :href="askHref" class="link">{{ p.close.ask }}</a>
+      </div>
+      <p class="mt-10 max-w-[66ch] text-muted">{{ p.close.note }}</p>
+      <p class="mt-4 text-muted">
+        {{ profile.name }}, <a :href="askHref" class="link">{{ profile.email }}</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-line">
+    <div
+      class="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs text-faint"
+    >
+      <span>{{ p.close.version }}</span>
+      <span class="no-print flex gap-5">
+        <button type="button" class="transition-colors hover:text-accent" @click="print">
+          Print or save as PDF
+        </button>
+        <button type="button" class="transition-colors hover:text-accent" @click="$emit('lock')">
+          Lock
+        </button>
+      </span>
+    </div>
+  </footer>
+</template>

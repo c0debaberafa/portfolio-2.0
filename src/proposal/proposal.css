@@ -1,0 +1,84 @@
+/* Proposals are always dark on light, whatever the visitor's system theme. */
+html.paper {
+  --bg: #fafaf8;
+  --fg: #111110;
+  --muted: #5f5f5b;
+  --faint: #73736f;
+  --line: rgba(17, 17, 16, 0.1);
+  --accent: #d92b0d;
+  color-scheme: light;
+}
+
+/* The one inverted panel: the recommended package. */
+.ink {
+  --bg: #111110;
+  --fg: #fafaf8;
+  --muted: #b4b4af;
+  --faint: #9b9b97;
+  --line: rgba(255, 255, 255, 0.16);
+  --accent: #ff5a3d;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.paper .link {
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.terms summary {
+  list-style: none;
+  cursor: pointer;
+}
+.terms summary::-webkit-details-marker {
+  display: none;
+}
+.terms .sign {
+  transition: transform 0.25s ease;
+}
+.terms details[open] .sign {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terms .sign {
+    transition: none;
+  }
+}
+
+/* Clients will save this as a PDF: drop the chrome, keep blocks whole. */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+  html.paper {
+    --bg: #fff;
+  }
+  .particle-field,
+  .no-print {
+    display: none !important;
+  }
+  .enter,
+  .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .paper main section {
+    padding-block: 24px;
+  }
+  .paper li,
+  .paper tr,
+  .paper article,
+  .paper summary {
+    break-inside: avoid;
+  }
+  .paper h2,
+  .paper h3,
+  .paper summary {
+    break-after: avoid;
+  }
+  .ink {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

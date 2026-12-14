@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Plaintext proposals and their passwords. This repo is public: never commit these.
+/private/

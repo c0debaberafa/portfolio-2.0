@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { useActiveSection } from "./useActiveSection";
 import ParticleField from "./components/ParticleField.vue";
 import SiteSection from "./components/SiteSection.vue";
 import WorkItem from "./components/WorkItem.vue";
@@ -37,31 +37,7 @@ const navFor: Record<string, string> = {
   afk: "#about",
   contact: "#contact",
 };
-const active = ref("");
-let frame = 0;
-function updateActive() {
-  frame = 0;
-  const line = window.innerHeight * 0.35;
-  let current = "";
-  for (const el of document.querySelectorAll<HTMLElement>("main section[id]")) {
-    if (el.getBoundingClientRect().top <= line) current = navFor[el.id] ?? "";
-  }
-  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
-  active.value = atBottom ? "#contact" : current;
-}
-function onScroll() {
-  if (!frame) frame = requestAnimationFrame(updateActive);
-}
-onMounted(() => {
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-  updateActive();
-});
-onBeforeUnmount(() => {
-  window.removeEventListener("scroll", onScroll);
-  window.removeEventListener("resize", onScroll);
-  if (frame) cancelAnimationFrame(frame);
-});
+const active = useActiveSection(navFor, "#contact");
 </script>
 
 <template>
