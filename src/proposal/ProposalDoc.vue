@@ -301,15 +301,24 @@ onBeforeUnmount(() => {
     <section id="contact" class="scroll-mt-20 border-t border-line py-16 md:py-24">
       <h2 class="text-[40px] font-medium leading-[1.1] tracking-tight">{{ p.close.title }}</h2>
       <p class="mt-6 max-w-[62ch] text-muted print:mt-4">{{ p.close.body }}</p>
-      <p class="no-print mt-8">
+      <p class="no-print mt-8 flex flex-wrap items-center gap-3">
+        <a
+          :href="p.close.whatsapp.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-full border border-fg bg-fg px-5 py-2.5 font-medium text-bg transition-colors hover:border-accent hover:bg-accent hover:text-white"
+          >{{ p.close.whatsapp.label }}</a
+        >
         <a
           :href="mailHref"
-          class="inline-block rounded-full bg-fg px-5 py-2.5 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
+          class="rounded-full border border-fg px-5 py-2.5 font-medium transition-colors hover:border-accent hover:text-accent"
           >{{ p.close.cta }}</a
         >
       </p>
       <p class="mt-6 text-muted print:mt-4">
-        {{ profile.name }}, <a :href="mailHref" class="link">{{ profile.email }}</a>
+        {{ profile.name }}<br />
+        WhatsApp <a :href="p.close.whatsapp.href" target="_blank" rel="noopener noreferrer" class="link whitespace-nowrap">{{ p.close.whatsapp.number }}</a><br />
+        Email <a :href="mailHref" class="link">{{ profile.email }}</a>
       </p>
       <p class="mt-4 hidden text-xs text-faint print:block">{{ p.close.version }}</p>
     </section>

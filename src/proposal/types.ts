@@ -127,6 +127,13 @@ export interface Proposal {
     agreementLead: string;
     agreementLabel: string;
   };
-  close: { title: string; body: string; cta: string; subject: string; version: string };
+  close: {
+    title: string;
+    body: string;
+    whatsapp: { label: string; number: string; href: string };
+    cta: string;
+    subject: string;
+    version: string;
+  };
   agreement: Agreement;
 }
