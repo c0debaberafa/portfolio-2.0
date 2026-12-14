@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
           </p>
           <div v-else class="mb-2 hidden min-h-[1.65em] text-xs md:block print:block" aria-hidden="true" />
           <h3 class="font-medium">{{ pkg.name }}</h3>
-          <p class="text-muted">{{ pkg.tagline }}</p>
+          <p class="text-muted md:min-h-[3.3em] print:min-h-[3em]">{{ pkg.tagline }}</p>
           <p class="price mt-3 text-[40px] font-medium leading-tight tabular-nums tracking-tight">{{ pkg.price }}</p>
           <p class="text-muted md:min-h-[3.3em] print:min-h-[3em]">{{ pkg.duration }}</p>
           <ul class="mt-4 space-y-2 border-t border-line pt-4 print:mt-2 print:space-y-1.5 print:pt-3">
@@ -191,7 +191,8 @@ onBeforeUnmount(() => {
           </div>
         </li>
       </ul>
-      <p class="mt-8 max-w-[66ch] print:mt-5">{{ p.packages.shared }}</p>
+      <p class="mt-8 max-w-[66ch] font-medium print:mt-4 print:max-w-none">{{ p.packages.flexible }}</p>
+      <p class="mt-3 max-w-[66ch] print:mt-2 print:max-w-none">{{ p.packages.shared }}</p>
       <div class="no-print mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
         <a :href="mailHref" class="enquire">{{ p.packages.cta }}</a>
         <p class="max-w-[52ch] text-xs text-muted">{{ p.packages.ctaNote }}</p>

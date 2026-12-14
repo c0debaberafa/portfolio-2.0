@@ -95,6 +95,7 @@ export interface Proposal {
     recommended: string;
     items: Package[];
     shared: string;
+    flexible: string;
     // An email link: asking is never a booking.
     cta: string;
     ctaSubject: string;
