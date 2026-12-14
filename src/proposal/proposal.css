@@ -106,7 +106,9 @@ html.paper {
   }
   .paper #findings,
   .paper #packages,
-  .paper #full-look {
+  .paper #partnership,
+  .paper #timeline,
+  .paper #working {
     break-before: page;
     border-top: 0;
     padding-top: 0;
@@ -152,9 +154,6 @@ html.paper {
   }
   .paper .cart {
     zoom: 0.82;
-  }
-  .paper .pair {
-    zoom: 0.7;
   }
   .paper .enquire {
     display: inline;

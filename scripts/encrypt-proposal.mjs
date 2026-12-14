@@ -65,13 +65,13 @@ console.log("Wrote src/proposal/payload.json");
 
 const printed = await printPages();
 for (const { name, key, iv } of documents) {
-  writeFileSync(file(`private/${name}.pdf`), printed[name]);
+  writeFileSync(file(`private/${proposal.files[name]}`), printed[name]);
   const aes = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
   writeFileSync(
     file(`public/${name}.bin`),
     Buffer.from(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, printed[name])),
   );
-  console.log(`Wrote private/${name}.pdf and public/${name}.bin`);
+  console.log(`Wrote private/${proposal.files[name]} and public/${name}.bin`);
 }
 
 // Opens the real page in headless Chrome, unlocks it and prints both documents to A4.

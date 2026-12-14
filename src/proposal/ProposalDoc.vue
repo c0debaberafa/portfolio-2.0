@@ -2,7 +2,6 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import SiteSection from "../components/SiteSection.vue";
 import CartIdea from "./CartIdea.vue";
-import PairIdea from "./PairIdea.vue";
 import PdfButton from "./PdfButton.vue";
 import { profile } from "../content";
 import { useActiveSection } from "../useActiveSection";
@@ -14,14 +13,14 @@ const p = props.proposal;
 
 const nav = [
   { label: "Packages", href: "#packages" },
-  { label: "The Full Look", href: "#full-look" },
+  { label: "After launch", href: "#partnership" },
   { label: "Timeline", href: "#timeline" },
   { label: "Working together", href: "#working" },
 ];
 const active = useActiveSection(
   {
     packages: "#packages",
-    "full-look": "#full-look",
+    partnership: "#partnership",
     timeline: "#timeline",
     working: "#working",
     contact: "#contact",
@@ -32,13 +31,13 @@ const active = useActiveSection(
 const contents = [
   { title: p.findings.title, href: "#findings" },
   { title: p.packages.title, href: "#packages" },
-  { title: p.fullLook.title, href: "#full-look" },
+  { title: p.partnership.title, href: "#partnership" },
   { title: p.timeline.title, href: "#timeline" },
   { title: p.working.title, href: "#working" },
 ];
 
 const mailHref = `mailto:${profile.email}?subject=${encodeURIComponent(p.close.subject)}`;
-const saveAs = `${p.client} proposal - ${profile.name}.pdf`;
+const saveAs = p.files.proposal;
 
 // Printed copies open the one dropdown, then the page goes back to how it was.
 const more = ref<HTMLDetailsElement>();
@@ -165,11 +164,11 @@ onBeforeUnmount(() => {
 
     <SiteSection id="packages" index="02" :title="p.packages.title" wide>
       <p class="max-w-[66ch]">{{ p.packages.intro }}</p>
-      <ul class="mt-8 grid gap-5 md:grid-cols-3 print:mt-5 print:grid-cols-3 print:gap-3">
+      <ul class="mt-8 grid gap-5 md:grid-cols-3 print:mt-4 print:grid-cols-3 print:gap-3 print:px-px">
         <li
           v-for="pkg in p.packages.items"
           :key="pkg.name"
-          class="package flex flex-col rounded-2xl border p-5 print:p-4"
+          class="package flex flex-col rounded-2xl border p-5 print:p-3.5"
           :class="pkg.recommended ? 'border-fg' : 'border-line'"
         >
           <p v-if="pkg.recommended" class="mb-2 text-xs text-accent md:min-h-[1.65em] print:min-h-[1.65em]">
@@ -178,46 +177,57 @@ onBeforeUnmount(() => {
           <div v-else class="mb-2 hidden min-h-[1.65em] text-xs md:block print:block" aria-hidden="true" />
           <h3 class="font-medium">{{ pkg.name }}</h3>
           <p class="text-muted md:min-h-[3.3em] print:min-h-[3em]">{{ pkg.tagline }}</p>
-          <p class="price mt-3 text-[40px] font-medium leading-tight tabular-nums tracking-tight">{{ pkg.price }}</p>
-          <p class="text-muted md:min-h-[3.3em] print:min-h-[3em]">{{ pkg.duration }}</p>
-          <ul class="mt-4 space-y-2 border-t border-line pt-4 print:mt-2 print:space-y-1.5 print:pt-3">
+          <p v-if="pkg.custom" class="mt-3 flex font-medium md:h-[50px] md:items-end md:pb-1.5 print:h-[38px] print:items-end print:pb-1">
+            {{ pkg.price }}
+          </p>
+          <p v-else class="price mt-3 text-[40px] font-medium leading-tight tabular-nums tracking-tight">{{ pkg.price }}</p>
+          <p class="text-muted md:min-h-[3.3em] print:min-h-0">{{ pkg.duration }}</p>
+          <p v-if="pkg.body" class="mt-4 border-t border-line pt-4 print:mt-2 print:pt-3">{{ pkg.body }}</p>
+          <ul :class="{ 'border-t border-line pt-4 print:pt-3': !pkg.body }" class="mt-4 space-y-2 print:mt-2 print:space-y-1.5">
             <li v-for="point in pkg.points" :key="point" class="dash">{{ point }}</li>
           </ul>
           <p class="mt-4 text-muted print:mt-3">{{ pkg.note }}</p>
           <div class="mt-auto pt-5 print:pt-3">
-            <ul class="space-y-1 border-t border-line pt-4 text-muted">
+            <ul class="space-y-1 border-t border-line pt-4 text-muted print:pt-2.5">
               <li v-for="pay in pkg.payments" :key="pay">{{ pay }}</li>
             </ul>
           </div>
         </li>
       </ul>
-      <p class="mt-8 max-w-[66ch] font-medium print:mt-4 print:max-w-none">{{ p.packages.flexible }}</p>
+      <p class="mt-8 max-w-[66ch] font-medium print:mt-3.5 print:max-w-none">{{ p.packages.flexible }}</p>
       <p class="mt-3 max-w-[66ch] print:mt-2 print:max-w-none">{{ p.packages.shared }}</p>
     </SiteSection>
 
-    <SiteSection id="full-look" index="03" :title="p.fullLook.title" wide>
-      <p class="max-w-[20ch] text-[40px] font-medium leading-[1.1] tracking-tight">{{ p.fullLook.tagline }}</p>
-      <p class="mt-6 max-w-[66ch]">{{ p.fullLook.body }}</p>
-      <figure class="m-0 mt-10 print:mt-6">
-        <p class="max-w-[66ch] text-muted">{{ p.fullLook.question }}</p>
-        <PairIdea :pair="p.fullLook.pair" class="pair mt-6 max-w-[720px]" />
-        <figcaption class="mt-4 text-xs text-faint">{{ p.fullLook.caption }}</figcaption>
-      </figure>
+    <SiteSection id="partnership" index="03" :title="p.partnership.title" wide>
+      <p class="max-w-[20ch] text-[40px] font-medium leading-[1.1] tracking-tight print:max-w-none">{{ p.partnership.tagline }}</p>
+      <div class="mt-6 max-w-[66ch] space-y-3 print:mt-4 print:max-w-none print:space-y-2">
+        <p v-for="text in p.partnership.body" :key="text">{{ text }}</p>
+      </div>
 
-      <h3 class="mt-14 font-medium print:mt-8">{{ p.fullLook.stepsTitle }}</h3>
-      <ol class="mt-4 grid gap-x-8 sm:grid-cols-2">
-        <li v-for="(s, i) in p.fullLook.steps" :key="s.title" class="border-t border-line py-5 print:py-3">
-          <h4 class="font-medium">
-            <span class="mr-2 tabular-nums text-accent">{{ i + 1 }}</span>{{ s.title }}
-          </h4>
-          <p class="mt-1 text-muted">{{ s.body }}</p>
-        </li>
-      </ol>
-      <div class="mt-6 grid break-inside-avoid gap-x-8 gap-y-2 border-t-2 border-fg pt-5 md:grid-cols-[168px_1fr] print:mt-3 print:grid-cols-[150px_1fr]">
-        <h3 class="font-medium">{{ p.fullLook.noteTitle }}</h3>
-        <div class="max-w-[66ch] space-y-3">
-          <p v-for="(n, i) in p.fullLook.notes" :key="n" :class="{ 'text-muted': i }">{{ n }}</p>
+      <h3 class="mt-12 font-medium print:mt-5">{{ p.partnership.areasTitle }}</h3>
+      <dl class="mt-4 border-b border-line print:mt-3">
+        <div
+          v-for="a in p.partnership.areas"
+          :key="a.title"
+          class="grid gap-x-8 gap-y-1 border-t border-line py-3.5 md:grid-cols-[232px_1fr] print:grid-cols-[210px_1fr] print:py-2"
+        >
+          <dt class="font-medium">{{ a.title }}</dt>
+          <dd class="max-w-[66ch] text-muted">{{ a.body }}</dd>
         </div>
+      </dl>
+      <p class="mt-4 max-w-[66ch] print:mt-3 print:max-w-none">{{ p.partnership.areasNote }}</p>
+
+      <div class="break-inside-avoid">
+        <h3 class="mt-12 font-medium print:mt-5">{{ p.partnership.stepsTitle }}</h3>
+        <ol class="mt-4 grid gap-x-8 md:grid-cols-3 print:mt-3 print:grid-cols-3 print:gap-x-6">
+          <li v-for="(s, i) in p.partnership.steps" :key="s.title" class="border-t border-line py-4 print:py-2.5">
+            <h4 class="font-medium">
+              <span class="mr-2 tabular-nums text-accent">{{ i + 1 }}</span>{{ s.title }}
+            </h4>
+            <p class="mt-1 text-muted">{{ s.body }}</p>
+          </li>
+        </ol>
+        <p class="mt-3 max-w-[66ch] text-muted print:mt-1 print:max-w-none">{{ p.partnership.testing }}</p>
       </div>
     </SiteSection>
 
@@ -248,7 +258,6 @@ onBeforeUnmount(() => {
           >
             <th role="rowheader" scope="row" class="block p-0 font-medium sm:table-cell sm:py-4 sm:pr-6 print:py-3">
               <span class="mr-2 tabular-nums text-accent">{{ i + 1 }}</span>{{ m.title }}
-              <span v-if="m.tag" class="block text-xs font-normal text-muted">{{ m.tag }}</span>
             </th>
             <td role="cell" class="mt-1 block p-0 sm:table-cell sm:py-4 sm:pr-6 print:py-3">{{ m.body }}</td>
             <td role="cell" class="mt-1 block p-0 text-muted sm:table-cell sm:py-4 print:py-3">

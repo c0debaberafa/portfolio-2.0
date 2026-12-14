@@ -14,7 +14,7 @@ const a = props.proposal.agreement;
       <PdfButton
         file="/agreement.bin"
         :pdf="pdf"
-        :save-as="`${proposal.client} working agreement - ${profile.name}.pdf`"
+        :save-as="proposal.files.agreement"
         class="shrink-0 rounded-full bg-accent px-4 py-1.5 font-medium text-white transition-colors hover:bg-fg"
       />
     </nav>

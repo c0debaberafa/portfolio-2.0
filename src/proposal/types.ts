@@ -4,7 +4,10 @@ export interface Package {
   name: string;
   tagline: string;
   price: string;
+  // Quoted separately, so there is no figure to show large.
+  custom?: boolean;
   duration: string;
+  body?: string;
   points: string[];
   note: string;
   payments: string[];
@@ -38,27 +41,6 @@ export interface CartIdea {
   total: string;
 }
 
-// The two versions compared in the proposed experiment.
-export interface PairIdea {
-  own: {
-    label: string;
-    title: string;
-    heading: string;
-    bags: (Bag & { chosen: boolean })[];
-    add: string;
-    added: string;
-    footer: string;
-  };
-  suggested: {
-    label: string;
-    title: string;
-    heading: string;
-    pairs: { name: string; bags: Bag[] }[];
-    actions: string;
-    footer: string;
-  };
-}
-
 export interface Agreement {
   // Full address, for the printed proposal.
   url: string;
@@ -73,6 +55,7 @@ export interface Agreement {
 
 export interface Proposal {
   client: string;
+  files: { proposal: string; agreement: string };
   pageTitle: string;
   preparedFor: string;
   kind: string;
@@ -97,23 +80,22 @@ export interface Proposal {
     shared: string;
     flexible: string;
   };
-  fullLook: {
+  partnership: {
     title: string;
     tagline: string;
-    body: string;
-    question: string;
-    pair: PairIdea;
-    caption: string;
+    body: string[];
+    areasTitle: string;
+    areas: { title: string; body: string }[];
+    areasNote: string;
     stepsTitle: string;
     steps: { title: string; body: string }[];
-    noteTitle: string;
-    notes: string[];
+    testing: string;
   };
   timeline: {
     title: string;
     intro: string;
     columns: string[];
-    items: { title: string; tag?: string; body: string; need: string }[];
+    items: { title: string; body: string; need: string }[];
     handoverTitle: string;
     handover: string[];
     supportTitle: string;
