@@ -37,7 +37,7 @@ const contents = [
   { title: p.working.title, href: "#working" },
 ];
 
-const mailHref = `mailto:${profile.email}?subject=${encodeURIComponent(p.packages.ctaSubject)}`;
+const mailHref = `mailto:${profile.email}?subject=${encodeURIComponent(p.close.subject)}`;
 const saveAs = `${p.client} proposal - ${profile.name}.pdf`;
 
 // Printed copies open the one dropdown, then the page goes back to how it was.
@@ -193,10 +193,6 @@ onBeforeUnmount(() => {
       </ul>
       <p class="mt-8 max-w-[66ch] font-medium print:mt-4 print:max-w-none">{{ p.packages.flexible }}</p>
       <p class="mt-3 max-w-[66ch] print:mt-2 print:max-w-none">{{ p.packages.shared }}</p>
-      <div class="no-print mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a :href="mailHref" class="enquire">{{ p.packages.cta }}</a>
-        <p class="max-w-[52ch] text-xs text-muted">{{ p.packages.ctaNote }}</p>
-      </div>
     </SiteSection>
 
     <SiteSection id="full-look" index="03" :title="p.fullLook.title" wide>
