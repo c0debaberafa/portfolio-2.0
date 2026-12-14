@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import SiteSection from "../components/SiteSection.vue";
+import CartIdea from "./CartIdea.vue";
 import RichText from "./RichText";
 import { profile } from "../content";
 import { useActiveSection } from "../useActiveSection";
-import type { Proposal } from "./types";
+import { decryptPdf } from "./decrypt";
+import type { Proposal, Unlocked } from "./types";
 
-const props = defineProps<{ proposal: Proposal }>();
+const props = defineProps<{ proposal: Proposal; pdf: Unlocked["pdf"] }>();
 defineEmits<{ lock: [] }>();
 const p = props.proposal;
 
@@ -18,11 +20,13 @@ const nav = [
 ];
 const active = useActiveSection(
   {
+    modules: "#packages",
     packages: "#packages",
     scope: "#scope",
     direction: "#scope",
     timeline: "#timeline",
     handover: "#timeline",
+    proof: "#timeline",
     terms: "#terms",
     contact: "#contact",
   },
@@ -65,7 +69,26 @@ onBeforeUnmount(() => {
   window.removeEventListener("beforeprint", expandForPrint);
   window.removeEventListener("afterprint", restoreAfterPrint);
 });
-const print = () => window.print();
+
+const pdfState = ref<"idle" | "busy" | "failed">("idle");
+const pdfLabel = computed(
+  () => ({ idle: "Download PDF", busy: "Preparing PDF", failed: "PDF failed. Try again" })[pdfState.value],
+);
+async function downloadPdf() {
+  if (pdfState.value === "busy") return;
+  pdfState.value = "busy";
+  try {
+    const url = URL.createObjectURL(await decryptPdf(props.pdf));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${p.client} proposal - ${profile.name}.pdf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    pdfState.value = "idle";
+  } catch {
+    pdfState.value = "failed";
+  }
+}
 </script>
 
 <template>
@@ -99,6 +122,7 @@ const print = () => window.print();
 
   <main id="top" class="relative z-10 mx-auto max-w-[920px] px-6">
     <section class="pb-14 pt-14 md:pb-20 md:pt-24">
+      <span class="tora-mark mb-10 !hidden h-9 w-9 print:!inline-block" aria-hidden="true" />
       <p class="enter">
         <span class="font-medium text-accent">{{ p.preparedFor }}</span>
         <span class="block text-muted">{{ p.kind }}</span>
@@ -119,6 +143,7 @@ const print = () => window.print();
           class="no-print rounded-full bg-fg px-5 py-2.5 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
           >{{ p.heroCta }}</a
         >
+        <button type="button" class="link no-print" aria-live="polite" @click="downloadPdf">{{ pdfLabel }}</button>
         <dl class="flex flex-wrap gap-x-8 gap-y-2">
           <div v-for="f in p.facts" :key="f.label">
             <dt class="text-xs text-faint">{{ f.label }}</dt>
@@ -148,22 +173,58 @@ const print = () => window.print();
       </div>
     </section>
 
-    <SiteSection id="benefits" index="01" :title="p.benefits.title">
-      <dl>
-        <div
-          v-for="b in p.benefits.items"
-          :key="b.title"
-          class="grid gap-x-6 gap-y-1 border-t border-line py-5 first:border-t-0 first:pt-0 sm:grid-cols-[168px_1fr]"
-        >
-          <dt class="font-medium">{{ b.title }}</dt>
-          <dd class="text-muted">{{ b.body }}</dd>
+    <SiteSection id="findings" index="01" :title="p.findings.title" wide>
+      <p class="max-w-[66ch]">{{ p.findings.intro }}</p>
+      <ul
+        class="-mx-6 mt-10 flex snap-x scroll-px-6 gap-6 overflow-x-auto px-6 pb-4 md:mx-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0"
+      >
+        <li v-for="f in p.findings.items" :key="f.title" class="w-[74vw] max-w-[300px] shrink-0 snap-start md:w-auto md:max-w-none">
+          <img
+            :src="f.image"
+            :alt="f.alt"
+            width="540"
+            height="1080"
+            class="h-auto w-full rounded-2xl border border-line"
+          />
+          <h3 class="mt-5 font-medium">{{ f.title }}</h3>
+          <p class="mt-1 text-muted">{{ f.body }}</p>
+        </li>
+      </ul>
+      <p class="mt-8 max-w-[66ch] text-xs text-faint">{{ p.findings.note }}</p>
+
+      <div class="mt-14 grid break-inside-avoid items-center gap-x-8 gap-y-8 md:mt-20 md:grid-cols-2">
+        <div>
+          <h3 class="font-medium">{{ p.findings.idea.title }}</h3>
+          <p class="mt-2 max-w-[48ch] text-muted">{{ p.findings.idea.body }}</p>
+          <p class="mt-4 max-w-[48ch] text-xs text-faint">{{ p.findings.idea.caption }}</p>
         </div>
-      </dl>
+        <CartIdea :cart="p.findings.idea.cart" class="mx-auto md:mr-0" />
+      </div>
     </SiteSection>
 
-    <SiteSection id="packages" index="02" :title="p.packages.title" wide>
+    <SiteSection id="modules" index="02" :title="p.modules.title">
+      <p class="max-w-[66ch]">{{ p.modules.intro }}</p>
+      <ol class="mt-8">
+        <li
+          v-for="(m, i) in p.modules.items"
+          :key="m.name"
+          class="grid gap-x-6 gap-y-1 border-t border-line py-5 sm:grid-cols-[200px_1fr]"
+        >
+          <h3 class="font-medium">
+            <span class="mr-2 tabular-nums text-accent">{{ i + 1 }}</span>{{ m.name }}
+          </h3>
+          <p class="text-muted">{{ m.body }}</p>
+        </li>
+      </ol>
+      <div class="break-inside-avoid border-t-2 border-fg pt-5">
+        <h3 class="font-medium">{{ p.modules.flexTitle }}</h3>
+        <p class="mt-2 max-w-[66ch]">{{ p.modules.flex }}</p>
+      </div>
+    </SiteSection>
+
+    <SiteSection id="packages" index="03" :title="p.packages.title" wide>
       <p class="max-w-[62ch] text-muted">{{ p.packages.intro }}</p>
-      <div class="mt-8 grid md:mt-16 md:grid-cols-3 md:items-stretch">
+      <div class="mt-8 grid break-inside-avoid md:mt-11 md:grid-cols-3 md:items-stretch md:py-5">
         <article
           v-for="pkg in p.packages.items"
           :key="pkg.name"
@@ -183,7 +244,16 @@ const print = () => window.print();
           </p>
           <p class="text-muted">{{ pkg.duration }}</p>
           <p class="mt-6"><RichText :text="pkg.body" /></p>
-          <p class="mt-4 text-muted">{{ pkg.best }}</p>
+          <ul class="mt-5 space-y-1.5">
+            <li
+              v-for="m in pkg.modules"
+              :key="m"
+              class="relative pl-5 before:absolute before:left-0 before:top-[0.8em] before:h-px before:w-2.5 before:bg-accent"
+            >
+              {{ m }}
+            </li>
+          </ul>
+          <p class="mt-5 text-muted">{{ pkg.best }}</p>
           <div class="no-print mt-auto pt-8">
             <a
               :href="chooseHref(pkg.name)"
@@ -207,7 +277,7 @@ const print = () => window.print();
       </div>
     </SiteSection>
 
-    <SiteSection id="scope" index="03" :title="p.scope.title" wide>
+    <SiteSection id="scope" index="04" :title="p.scope.title" wide>
       <div
         class="no-print sticky top-14 z-10 -mx-6 grid grid-cols-3 border-b border-line bg-bg px-6 md:hidden"
         role="group"
@@ -268,12 +338,24 @@ const print = () => window.print();
         </tbody>
       </table>
       <div class="mt-12 grid gap-x-8 gap-y-3 md:grid-cols-2">
+        <h3 class="font-medium">{{ p.scope.allTitle }}</h3>
+        <ul class="space-y-1.5">
+          <li
+            v-for="a in p.scope.all"
+            :key="a"
+            class="relative pl-5 before:absolute before:left-0 before:top-[0.8em] before:h-px before:w-2.5 before:bg-accent"
+          >
+            {{ a }}
+          </li>
+        </ul>
+      </div>
+      <div class="mt-12 grid gap-x-8 gap-y-3 md:grid-cols-2">
         <h3 class="max-w-[30ch] font-medium">{{ p.scope.noteTitle }}</h3>
         <p class="text-muted">{{ p.scope.note }}</p>
       </div>
     </SiteSection>
 
-    <SiteSection id="direction" index="04" :title="p.direction.title">
+    <SiteSection id="direction" index="05" :title="p.direction.title">
       <p class="max-w-[66ch]"><RichText :text="p.direction.body" /></p>
       <h3 class="mt-12 font-medium">{{ p.direction.journeyTitle }}</h3>
       <ol class="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2">
@@ -287,7 +369,7 @@ const print = () => window.print();
       <p class="mt-10 max-w-[66ch] text-muted">{{ p.direction.note }}</p>
     </SiteSection>
 
-    <SiteSection id="timeline" index="05" :title="p.timeline.title">
+    <SiteSection id="timeline" index="06" :title="p.timeline.title">
       <p class="max-w-[66ch]">{{ p.timeline.intro }}</p>
       <ol class="mt-10">
         <li v-for="(m, i) in p.timeline.items" :key="m.title" class="pb-10">
@@ -319,7 +401,7 @@ const print = () => window.print();
       <p class="max-w-[66ch] border-t border-line pt-6 text-muted">{{ p.timeline.note }}</p>
     </SiteSection>
 
-    <SiteSection id="handover" index="06" :title="p.handover.title">
+    <SiteSection id="handover" index="07" :title="p.handover.title">
       <ul class="space-y-3">
         <li
           v-for="item in p.handover.items"
@@ -333,7 +415,33 @@ const print = () => window.print();
       <p v-for="s in p.handover.support" :key="s" class="mt-3 max-w-[66ch] text-muted">{{ s }}</p>
     </SiteSection>
 
-    <SiteSection id="terms" index="07" :title="p.terms.title">
+    <SiteSection id="proof" index="08" :title="p.proof.title">
+      <h3 class="font-medium">
+        <a :href="p.proof.href" target="_blank" rel="noopener noreferrer" class="link">{{ p.proof.name }}</a>
+      </h3>
+      <p class="mt-2 max-w-[66ch] text-muted">{{ p.proof.body }}</p>
+      <ul class="mt-4 space-y-1.5">
+        <li
+          v-for="point in p.proof.points"
+          :key="point"
+          class="relative max-w-[66ch] pl-5 before:absolute before:left-0 before:top-[0.8em] before:h-px before:w-2.5 before:bg-accent"
+        >
+          {{ point }}
+        </li>
+      </ul>
+    </SiteSection>
+
+    <SiteSection id="terms" index="09" :title="p.terms.title">
+      <dl class="mb-12">
+        <div
+          v-for="t in p.terms.summary"
+          :key="t.label"
+          class="grid gap-x-6 gap-y-1 border-t border-line py-3.5 first:border-t-0 first:pt-0 sm:grid-cols-[136px_1fr]"
+        >
+          <dt class="font-medium">{{ t.label }}</dt>
+          <dd class="text-muted">{{ t.value }}</dd>
+        </div>
+      </dl>
       <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
         <p class="max-w-[44ch]">{{ p.terms.intro }}</p>
         <button type="button" class="link no-print" @click="setAll(!allOpen)">
@@ -383,8 +491,8 @@ const print = () => window.print();
     >
       <span>{{ p.close.version }}</span>
       <span class="no-print flex gap-5">
-        <button type="button" class="transition-colors hover:text-accent" @click="print">
-          Print or save as PDF
+        <button type="button" class="transition-colors hover:text-accent" @click="downloadPdf">
+          {{ pdfLabel }}
         </button>
         <button type="button" class="transition-colors hover:text-accent" @click="$emit('lock')">
           Lock

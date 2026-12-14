@@ -1,4 +1,4 @@
-import type { Proposal } from "./types";
+import type { Unlocked } from "./types";
 import payload from "./payload.json";
 
 const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -7,7 +7,7 @@ const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)
 const normalise = (s: string) => s.toLowerCase().replace(/[\s-]/g, "");
 
 // Returns null when the password is wrong (AES-GCM refuses to decrypt).
-export async function decrypt(password: string): Promise<Proposal | null> {
+export async function decrypt(password: string): Promise<Unlocked | null> {
   const base = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(normalise(password)),
@@ -28,8 +28,20 @@ export async function decrypt(password: string): Promise<Proposal | null> {
       key,
       bytes(payload.data),
     );
-    return JSON.parse(new TextDecoder().decode(plain)) as Proposal;
+    return JSON.parse(new TextDecoder().decode(plain)) as Unlocked;
   } catch {
     return null;
   }
+}
+
+export async function decryptPdf({ key, iv }: Unlocked["pdf"]): Promise<Blob> {
+  const response = await fetch("/proposal.bin");
+  if (!response.ok) throw new Error(`PDF request failed: ${response.status}`);
+  const aes = await crypto.subtle.importKey("raw", bytes(key), "AES-GCM", false, ["decrypt"]);
+  const pdf = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: bytes(iv) },
+    aes,
+    await response.arrayBuffer(),
+  );
+  return new Blob([pdf], { type: "application/pdf" });
 }

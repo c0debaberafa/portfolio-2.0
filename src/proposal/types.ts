@@ -5,9 +5,27 @@ export interface Package {
   price: string;
   duration: string;
   body: string;
+  modules: string[];
   best: string;
   cta: string;
   recommended?: boolean;
+}
+
+// What the password unlocks: the text, and the key to the encrypted PDF.
+export interface Unlocked {
+  proposal: Proposal;
+  pdf: { key: string; iv: string };
+}
+
+// Images are data URIs, so they stay inside the encrypted payload.
+export interface CartIdea {
+  title: string;
+  item: { name: string; detail: string; price: string; image: string };
+  prompt: string;
+  options: { name: string; image: string }[];
+  add: string;
+  checkout: string;
+  total: string;
 }
 
 export interface Proposal {
@@ -26,7 +44,20 @@ export interface Proposal {
     terms: string;
     body: string;
   };
-  benefits: { title: string; items: { title: string; body: string }[] };
+  findings: {
+    title: string;
+    intro: string;
+    items: { image: string; alt: string; title: string; body: string }[];
+    note: string;
+    idea: { title: string; body: string; caption: string; cart: CartIdea };
+  };
+  modules: {
+    title: string;
+    intro: string;
+    items: { name: string; body: string }[];
+    flexTitle: string;
+    flex: string;
+  };
   packages: { title: string; intro: string; items: Package[] };
   essentials: { title: string; items: string[] };
   scope: {
@@ -34,6 +65,8 @@ export interface Proposal {
     firstColumn: string;
     // One value per package, in the same order as packages.items.
     rows: { label: string; values: string[] }[];
+    allTitle: string;
+    all: string[];
     noteTitle: string;
     note: string;
   };
@@ -59,7 +92,13 @@ export interface Proposal {
     supportTitle: string;
     support: string[];
   };
-  terms: { title: string; intro: string; items: { q: string; a: string[] }[] };
+  proof: { title: string; name: string; href: string; body: string; points: string[] };
+  terms: {
+    summary: { label: string; value: string }[];
+    title: string;
+    intro: string;
+    items: { q: string; a: string[] }[];
+  };
   close: {
     title: string;
     body: string;

@@ -4,12 +4,13 @@ import ParticleField from "../components/ParticleField.vue";
 import ProposalDoc from "./ProposalDoc.vue";
 import { decrypt } from "./decrypt";
 import { profile } from "../content";
-import type { Proposal } from "./types";
+import type { Unlocked } from "./types";
 
 // Remembered for this tab only, so a refresh doesn't ask again.
 const KEY = "proposal-password";
 
-const proposal = ref<Proposal | null>(null);
+const unlocked = ref<Unlocked | null>(null);
+const visible = ref(false);
 const password = ref("");
 const error = ref("");
 const busy = ref(true);
@@ -19,9 +20,9 @@ async function unlock(candidate: string) {
   busy.value = true;
   error.value = "";
   try {
-    proposal.value = await decrypt(candidate);
-    if (proposal.value) sessionStorage.setItem(KEY, candidate);
-    return !!proposal.value;
+    unlocked.value = await decrypt(candidate);
+    if (unlocked.value) sessionStorage.setItem(KEY, candidate);
+    return !!unlocked.value;
   } finally {
     busy.value = false;
   }
@@ -53,14 +54,14 @@ onMounted(async () => {
 function lock() {
   sessionStorage.removeItem(KEY);
   password.value = "";
-  proposal.value = null;
+  unlocked.value = null;
   window.scrollTo(0, 0);
 }
 </script>
 
 <template>
   <ParticleField />
-  <ProposalDoc v-if="proposal" :proposal="proposal" @lock="lock" />
+  <ProposalDoc v-if="unlocked" :proposal="unlocked.proposal" :pdf="unlocked.pdf" @lock="lock" />
 
   <main
     v-else
@@ -72,13 +73,18 @@ function lock() {
     <h1 class="mt-8 text-[40px] font-medium leading-[1.1] tracking-tight">Private proposal</h1>
     <p class="mt-4 text-muted">Enter the password you were sent to open it.</p>
     <form class="mt-8" novalidate @submit.prevent="submit">
-      <label for="password" class="font-medium">Password</label>
+      <div class="flex items-baseline justify-between">
+        <label for="password" class="font-medium">Password</label>
+        <button type="button" class="link text-muted" aria-controls="password" @click="visible = !visible">
+          {{ visible ? "Hide" : "Show" }}
+        </button>
+      </div>
       <div class="mt-2 flex gap-2">
         <input
           id="password"
           ref="input"
           v-model="password"
-          type="password"
+          :type="visible ? 'text' : 'password'"
           autocomplete="current-password"
           autocapitalize="none"
           spellcheck="false"

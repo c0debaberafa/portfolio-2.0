@@ -66,6 +66,16 @@ html.paper {
   .paper main section {
     padding-block: 24px;
   }
+  .paper #findings,
+  .paper #modules,
+  .paper #packages,
+  .paper #scope {
+    break-before: page;
+    border-top: 0;
+  }
+  .paper #direction ol,
+  .paper #handover,
+  .paper #proof,
   .paper li,
   .paper tr,
   .paper article,
@@ -77,7 +87,11 @@ html.paper {
   .paper summary {
     break-after: avoid;
   }
-  .ink {
+  .paper #findings li > img {
+    width: 66%;
+  }
+  .ink,
+  .tora-mark {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
