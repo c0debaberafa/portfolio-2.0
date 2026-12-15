@@ -19,9 +19,11 @@ export interface PdfKey {
   iv: string;
 }
 
-// What the password unlocks: the text, and the keys to the encrypted PDFs.
+// What the password unlocks: the text, the keys to the
+// encrypted PDFs, and the token that lets the page report it was opened.
 export interface Unlocked {
   proposal: Proposal;
+  openToken: string;
   pdfs: { proposal: PdfKey; agreement: PdfKey };
 }
 

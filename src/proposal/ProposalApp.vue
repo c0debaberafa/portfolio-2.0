@@ -9,6 +9,7 @@ import type { Unlocked } from "./types";
 
 // Remembered for this tab only, so a refresh doesn't ask again.
 const KEY = "proposal-password";
+const REPORTED = "proposal-reported";
 // The client is only named in the tab once the proposal is open.
 const lockedTitle = document.title;
 
@@ -44,11 +45,20 @@ async function unlock(candidate: string) {
     unlocked.value = await decrypt(candidate);
     if (unlocked.value) {
       sessionStorage.setItem(KEY, candidate);
+      reportOpen(unlocked.value.openToken);
     }
     return !!unlocked.value;
   } finally {
     busy.value = false;
   }
+}
+
+// Emails me once per tab, from the live site only (see api/proposal-opened.js).
+// It must never get in the way of reading, so failures are ignored.
+function reportOpen(token: string) {
+  if (!import.meta.env.PROD || sessionStorage.getItem(REPORTED)) return;
+  sessionStorage.setItem(REPORTED, "1");
+  fetch("/api/proposal-opened", { method: "POST", body: token, keepalive: true }).catch(() => {});
 }
 
 async function submit() {
@@ -139,5 +149,6 @@ function lock() {
       Don’t have it?
       <a class="link" :href="`mailto:${profile.email}?subject=Proposal%20password`">Email me</a>.
     </p>
+    <p class="mt-3 text-xs text-faint">I’m notified when the proposal is opened, with an approximate location.</p>
   </main>
 </template>

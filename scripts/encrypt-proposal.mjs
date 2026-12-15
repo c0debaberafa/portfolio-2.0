@@ -6,15 +6,17 @@
 //
 //   private/proposal.mjs      the text of both (git-ignored)
 //   private/password.txt      the password (git-ignored)
+//   private/open-token.txt    lets an opened proposal send me an alert (git-ignored, made here)
 //   private/*.pdf             the PDFs, to check or email (git-ignored)
 //   src/proposal/payload.json the encrypted text (committed)
 //   public/{proposal,agreement}.bin  the encrypted PDFs (committed)
+//   api/_open-token-hash.js   the hash the alert checks that token against (committed)
 //
 // Run `npm run proposal` after changing the text, password or page design.
 // Needs Google Chrome, which prints the PDF.
 import { spawn } from "node:child_process";
-import { webcrypto as crypto } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash, webcrypto as crypto } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +44,14 @@ const { default: proposal } = await import(file("private/proposal.mjs"));
 // Each PDF has its own random key, which travels inside the encrypted text.
 const documents = ["proposal", "agreement"].map((name) => ({ name, key: random(32), iv: random(12) }));
 
+const tokenFile = file("private/open-token.txt");
+if (!existsSync(tokenFile)) writeFileSync(tokenFile, b64(random(32)) + "\n");
+const openToken = readFileSync(tokenFile, "utf8").trim();
+writeFileSync(
+  file("api/_open-token-hash.js"),
+  `// Written by scripts/encrypt-proposal.mjs.\nexport default "${createHash("sha256").update(openToken).digest("hex")}";\n`,
+);
+
 const salt = random(16);
 const iv = random(12);
 const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
@@ -54,6 +64,7 @@ const key = await crypto.subtle.deriveKey(
 );
 const unlocked = {
   proposal,
+  openToken,
   pdfs: Object.fromEntries(documents.map((d) => [d.name, { key: b64(d.key), iv: b64(d.iv) }])),
 };
 const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(unlocked)));
